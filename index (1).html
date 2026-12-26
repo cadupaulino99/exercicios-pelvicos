@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14505c">
+<title>Treino Pélvico e Tensão</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#eef3f3;color:#1d2b2e;padding:14px;line-height:1.5}
+main{max-width:520px;margin:0 auto}
+h1{font-size:22px;color:#14505c;margin-bottom:10px}
+h2{font-size:17px;margin-bottom:8px;color:#14505c}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px}
+button{font:inherit;padding:11px;border:0;border-radius:8px;background:#dbe6e7;color:#14505c;cursor:pointer}
+button.on,button.main{background:#14505c;color:#fff}
+.row{display:flex;gap:8px;margin-top:10px}
+.row>*{flex:1;min-width:0}
+input,select{font:inherit;width:100%;padding:9px;border:1px solid #b9cacc;border-radius:8px;background:#fff}
+label{display:block;font-size:13px;margin-top:8px}
+label.chk{display:flex;gap:8px;align-items:flex-start}
+label.chk input{width:auto;margin-top:4px}
+svg{width:100%;height:auto;background:#f4f8f8;border-radius:10px}
+.phase{font-size:20px;font-weight:700;text-align:center;margin-top:8px}
+.clock{font-size:52px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:#14505c}
+.muted{font-size:13px;color:#5a6d70}
+.alert{background:#fde8e6;border-left:4px solid #b3261e;padding:10px;border-radius:6px;margin-top:8px}
+.note{background:#fff4d6;border-left:4px solid #b98900;padding:10px;border-radius:6px;margin-top:8px}
+ul{padding-left:18px}li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:4px;border-bottom:1px solid #e3ecec}
+.bars{display:flex;align-items:flex-end;gap:3px;height:80px}
+.bars div{flex:1;background:#14505c;min-height:2px;border-radius:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Treino Pélvico e Tensão</h1>
+<nav>
+<button data-tab="treino" class="on">Treino</button>
+<button data-tab="percurso">Percurso</button>
+<button data-tab="treinador">Treinador</button>
+</nav>
+
+<section id="treino">
+  <div class="card" id="gate">
+    <h2>Antes de começar</h2>
+    <p class="muted">Meça a tensão sentado, depois de 5 minutos de repouso. Se não tiver aparelho, deixe em branco.</p>
+    <div class="row">
+      <label>Sistólica (máxima)<input id="sys" type="number" inputmode="numeric" min="60" max="260"></label>
+      <label>Diastólica (mínima)<input id="dia" type="number" inputmode="numeric" min="30" max="160"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="symptoms">Tenho dor no peito, falta de ar fora do normal, tonturas, dor de cabeça forte ou visão turva</label>
+    <div id="gateMsg"></div>
+    <div class="row"><button class="main" id="go">Começar treino</button></div>
+  </div>
+
+  <div id="player" hidden>
+    <div class="card">
+      <p class="muted" id="counter"></p>
+      <h2 id="name"></h2>
+      <svg viewBox="0 0 240 160" id="stage" role="img" aria-label="Demonstração animada do exercício"></svg>
+      <div class="phase" id="phase"></div>
+      <div class="clock" id="clock"></div>
+      <p class="muted" id="rep" style="text-align:center"></p>
+      <p id="how" style="margin-top:8px"></p>
+      <div class="row">
+        <button id="prev">Anterior</button>
+        <button class="main" id="play">Iniciar</button>
+        <button id="skip">Saltar</button>
+      </div>
+      <div class="row"><button id="stop">Terminar sessão</button></div>
+    </div>
+  </div>
+
+  <div class="card" id="finish" hidden>
+    <h2>Fim da sessão</h2>
+    <p id="summary"></p>
+    <label>Esforço<select id="effort"><option value="1">Leve</option><option value="2" selected>Moderado</option><option value="3">Duro</option></select></label>
+    <label class="chk"><input type="checkbox" id="pain">Senti dor (pélvica, lombar, joelhos ou outra)</label>
+    <div class="row"><button class="main" id="save">Guardar</button></div>
+  </div>
+</section>
+
+<section id="percurso" hidden></section>
+<section id="treinador" hidden></section>
+<p class="muted">Este app não substitui o médico. Os dados ficam apenas neste navegador. Não interrompa medicamentos da tensão por causa do treino.</p>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const DAY = 864e5;
+
+/* ---------- dados ---------- */
+const KEY = 'treinoV2';
+function fresh(){ return {sessions:[], bp:[], walks:[], sexual:[], level:1, legacy:null}; }
+let db;
+try{ db = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
+catch(e){ db = fresh(); }
+try{
+  if(!db.legacy){ const old = JSON.parse(localStorage.getItem('exerciseStats') || 'null'); if(old) db.legacy = old; }
+}catch(e){}
+function persist(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ alert('Não foi possível guardar neste navegador.'); }
+}
+const dayKey = t => { const d = new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fmtDay = k => k.split('-').reverse().join('/');
+
+/* ---------- figuras: h cabeça, s ombro, p anca, k/f joelho e pé, e/m cotovelo e mão, g activação ---------- */
+const P = (h,s,p,k,f,k2,f2,e,m,g=0) => ({h,s,p,k,f,k2,f2,e,m,g});
+const sit    = P([105,42],[105,60],[105,102],[145,103],[145,145],[140,103],[138,145],[115,82],[135,98]);
+const sitC   = {...sit, g:1};
+const lie    = P([38,134],[58,138],[112,138],[142,104],[162,144],[136,106],[154,144],[82,143],[108,144]);
+const lieC   = {...lie, g:1};
+const up     = P([38,134],[58,138],[108,108],[148,100],[162,144],[142,102],[154,144],[82,143],[108,144]);
+const upC    = {...up, g:1};
+const wall0  = P([94,32],[90,50],[90,92],[102,118],[118,145],[98,118],[112,145],[96,72],[100,92]);
+const wall1  = P([94,56],[90,74],[90,114],[124,115],[124,145],[118,115],[116,145],[108,92],[120,108]);
+const marchA = P([120,28],[120,46],[120,88],[148,96],[142,124],[118,117],[116,145],[104,66],[108,86]);
+const marchB = P([120,28],[120,46],[120,88],[122,117],[124,145],[144,98],[136,124],[136,64],[150,76]);
+const belly0 = {...lie, m:[92,132], e:[76,128], g:0};
+const belly1 = {...belly0, m:[92,120], e:[76,124], g:1};
+const str0   = P([72,78],[72,97],[72,139],[120,141],[170,143],[116,136],[160,134],[86,118],[104,134]);
+const str1   = P([117,93],[104,106],[72,139],[120,141],[170,143],[116,136],[160,134],[124,128],[150,137]);
+
+const PROPS = {
+  chair:'<path d="M92 108H125M92 60V145M122 108V145" stroke="#9aaeb1" stroke-width="4" fill="none"/>',
+  wall:'<rect x="70" y="10" width="14" height="135" fill="#b9cacc"/>'
+};
+
+function draw(a,b,t,ex){
+  const mix = k => [a[k][0]+(b[k][0]-a[k][0])*t, a[k][1]+(b[k][1]-a[k][1])*t];
+  const g = a.g+(b.g-a.g)*t;
+  const [h,s,p,k,f,k2,f2,e,m] = ['h','s','p','k','f','k2','f2','e','m'].map(mix);
+  const line = (pts,c,w=9) => `<polyline points="${pts.map(x=>x.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let out = '<line x1="10" y1="150" x2="230" y2="150" stroke="#9aaeb1" stroke-width="2"/>' + (PROPS[ex.prop]||'');
+  out += line([p,k2,f2],'#8fb0b6') + line([s,p],'#14505c',13) + line([p,k,f],'#14505c') ;
+  out += `<circle cx="${h[0]}" cy="${h[1]}" r="12" fill="#c98e62"/>`;
+  if(ex.belly) out += `<ellipse cx="92" cy="${134-g*7}" rx="20" ry="${5+g*9}" fill="#e8a33d" opacity=".85"/>`;
+  out += line([s,e,m],'#c98e62',6);
+  if(ex.pelvic){
+    out += `<circle cx="${p[0]}" cy="${p[1]}" r="${16-g*7}" fill="#d6453d" opacity="${.3+g*.6}"/>`;
+    if(g>.5) out += `<path d="M${p[0]} ${p[1]-14}v-18m-6 7l6-7 6 7" stroke="#d6453d" stroke-width="3" fill="none"/>`;
+  }
+  $('stage').innerHTML = out;
+}
+
+/* ---------- exercícios ---------- */
+const ph = (label,d,a,b,work=0) => ({label,d,a,b,work});
+const times = (n,fn) => Array.from({length:n},(_,i)=>fn(i+1,n)).flat();
+const rep = (i,n,list) => list.map(x=>({...x, info:`Repetição ${i} de ${n}`}));
+
+const EX = [
+ {id:'kl', name:'Kegel lento', pelvic:1, prop:'chair',
+  how:'Aperte os músculos que usaria para travar a urina e os gases, puxando-os para cima. Respire normalmente, sem apertar barriga, nádegas ou coxas. Relaxe por completo no descanso. Não pratique enquanto urina.',
+  build:l=>{const h=[3,4,5,7,10][l]; return times(10,(i,n)=>rep(i,n,[ph('Contraia',1,sit,sitC,1),ph('Segure',h,sitC,sitC,1),ph('Relaxe',h+1,sitC,sit)]));}},
+ {id:'kr', name:'Kegel rápido', pelvic:1, prop:'chair',
+  how:'Contracções curtas e firmes, soltando totalmente entre cada uma.',
+  build:l=>times([10,10,12,15,15][l],(i,n)=>rep(i,n,[ph('Contraia',1,sit,sitC,1),ph('Solte',1.5,sitC,sit)]))},
+ {id:'po', name:'Ponte pélvica',
+  how:'Deitado de costas, joelhos dobrados, pés no chão. Suba a anca até alinhar com os ombros e joelhos. Expire ao subir.',
+  build:l=>times([8,10,12,12,15][l],(i,n)=>rep(i,n,[ph('Suba',2,lie,up,1),ph('Segure e respire',3,up,up,1),ph('Desça devagar',2,up,lie,1),ph('Descanse',1,lie,lie)]))},
+ {id:'ag', name:'Agachamento na parede', prop:'wall',
+  how:'Costas na parede, pés à frente. Desça só até onde aguenta sem dor (comece pouco fundo). Conte em voz alta para não prender a respiração.',
+  build:l=>{const h=[20,30,45,60,90][l]; return times(4,(i,n)=>[ph('Desça',3,wall0,wall1,1),ph('Segure e respire',h,wall1,wall1,1),ph('Suba',3,wall1,wall0,1),...(i<n?[ph('Descanse de pé',60,wall0,wall0)]:[])].map(x=>({...x,info:`Série ${i} de ${n}`})));}},
+ {id:'ma', name:'Marcha no lugar',
+  how:'Marche elevando os joelhos, num ritmo em que consiga falar mas não cantar. Esta marcha é curta: registe também as caminhadas na aba Percurso.',
+  build:l=>{const s=[3,4,5,8,10][l]*60; return times(Math.round(s/1.2),()=>[ph('Marche',.6,marchA,marchB,1),ph('Marche',.6,marchB,marchA,1)]);}},
+ {id:'re', name:'Respiração diafragmática', belly:1,
+  how:'Deitado, mão na barriga. Inspire pelo nariz deixando a barriga subir. Expire devagar pela boca. Sem prender o ar.',
+  build:l=>times(8,(i,n)=>rep(i,n,[ph('Inspire',4,belly0,belly1,1),ph('Expire',6,belly1,belly0,1)]))},
+ {id:'kp', name:'Kegel com ponte', pelvic:1,
+  how:'Suba para a ponte e, lá em cima, contraia o pavimento pélvico sem prender a respiração. Solte antes de descer.',
+  build:l=>{const h=[3,4,5,5,5][l]; return times(8,(i,n)=>rep(i,n,[ph('Suba',2,lie,up,1),ph('Contraia em cima',h,upC,upC,1),ph('Solte',1,upC,up),ph('Desça',2,up,lie,1),ph('Descanse',3,lie,lie)]));}},
+ {id:'al', name:'Alongamento sentado',
+  how:'Sentado no chão com as pernas afastadas (o desenho mostra de lado). Incline o tronco à frente com as costas direitas, sem forçar.',
+  build:l=>times(3,(i,n)=>rep(i,n,[ph('Incline',3,str0,str1,1),ph('Segure e respire',20,str1,str1,1),ph('Volte',3,str1,str0,1),ph('Descanse',4,str0,str0)]))}
+];
+
+/* ---------- leitor: o tempo é medido pelo relógio, não pela contagem de ciclos ---------- */
+let idx=0, steps=[], si=0, elapsed=0, last=0, running=false, results={}, raf=0, audio=null, lock=null, levelUsed=0;
+
+function beep(f){
+  if(!audio) return;
+  const o=audio.createOscillator(), g=audio.createGain();
+  o.frequency.value=f; g.gain.value=.08; o.connect(g); g.connect(audio.destination);
+  o.start(); o.stop(audio.currentTime+.12);
+  if(navigator.vibrate) navigator.vibrate(60);
+}
+function load(i){
+  idx=i; const ex=EX[i];
+  steps=[{label:'Prepare-se',d:5,a:ex.build(levelUsed)[0].a,b:ex.build(levelUsed)[0].a,info:''},...ex.build(levelUsed)];
+  si=0; elapsed=0; pause();
+  $('name').textContent=ex.name; $('how').textContent=ex.how;
+  $('counter').textContent=`Exercício ${i+1} de ${EX.length}, nível ${levelUsed+1}`;
+  paint();
+}
+function paint(){
+  const s=steps[si], ex=EX[idx];
+  draw(s.a,s.b,Math.min(1,elapsed/s.d),ex);
+  $('phase').textContent=s.label;
+  $('rep').textContent=s.info||'';
+  const left=Math.max(0,Math.ceil(steps.slice(si).reduce((t,x)=>t+x.d,0)-elapsed));
+  $('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+}
+function tick(now){
+  if(!running) return;
+  // limite de 0,5 s: se o ecrã bloquear, o treino não "avança sozinho"
+  elapsed+=Math.min(.5,(now-last)/1000); last=now;
+  while(elapsed>=steps[si].d){
+    elapsed-=steps[si].d; si++;
+    if(si>=steps.length){ si=steps.length-1; elapsed=steps[si].d; results[EX[idx].id]=true; beep(1200); return advance(); }
+    if(steps[si].d>=1) beep(steps[si].work?880:440);
+  }
+  paint(); raf=requestAnimationFrame(tick);
+}
+async function play(){
+  if(running){ pause(); return; }
+  try{ audio=audio||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  running=true; last=performance.now(); $('play').textContent='Pausar';
+  raf=requestAnimationFrame(tick);
+  try{ lock=await navigator.wakeLock.request('screen'); }catch(e){}
+}
+function pause(){
+  running=false; cancelAnimationFrame(raf); $('play').textContent=(si||elapsed)?'Continuar':'Iniciar';
+  if(lock){ lock.release().catch(()=>{}); lock=null; }
+}
+function advance(){
+  if(idx<EX.length-1){ load(idx+1); } else finish();
+}
+function finish(){
+  pause(); $('player').hidden=true;
+  const n=Object.keys(results).length;
+  if(!n){ alert('Nenhum exercício foi concluído, por isso a sessão não conta.'); $('gate').hidden=false; return; }
+  $('finish').hidden=false;
+  $('summary').textContent=`Concluiu ${n} de ${EX.length} exercícios.`+(n<EX.length?' Os restantes ficam registados como falhados.':'');
+}
+
+function check(){
+  const s=+$('sys').value, d=+$('dia').value, sym=$('symptoms').checked;
+  let block='';
+  if(sym) block='Com esses sintomas não treine. Procure um serviço de saúde hoje; se houver dor no peito ou falta de ar, vá de imediato.';
+  else if(s>=180||d>=110) block='Tensão muito alta. Não treine. Descanse 5 minutos, meça de novo e contacte um médico hoje.';
+  $('gateMsg').innerHTML=block?`<div class="alert">${block}</div>`:'';
+  return !block;
+}
+$('go').onclick=()=>{
+  const s=+$('sys').value, d=+$('dia').value;
+  if((s||d) && !(s>=60&&s<=260&&d>=30&&d<=160&&s>d)){ $('gateMsg').innerHTML='<div class="note">Confirme os dois valores da tensão.</div>'; return; }
+  if(s){ db.bp.push({t:Date.now(),s,d}); persist(); }
+  if(!check()){ render(); return; }
+  results={}; levelUsed=db.level-1;
+  $('gate').hidden=true; $('player').hidden=false; load(0);
+};
+$('play').onclick=play;
+$('skip').onclick=advance;
+$('prev').onclick=()=>load(Math.max(0,idx-1));
+$('stop').onclick=finish;
+$('save').onclick=()=>{
+  db.sessions.push({t:Date.now(), done:Object.keys(results), total:EX.length, level:levelUsed+1, effort:+$('effort').value, pain:$('pain').checked});
+  persist(); $('finish').hidden=true; $('gate').hidden=false;
+  $('sys').value=$('dia').value=''; $('pain').checked=false; show('treinador');
+};
+
+/* ---------- análise ---------- */
+const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
+const since = (list,days,back=0) => list.filter(x=>{const age=Date.now()-x.t; return age>=back*DAY && age<(back+days)*DAY;});
+const trainingDays = () => [...new Set(db.sessions.map(s=>dayKey(s.t)))].sort();
+function streaks(){
+  const set=new Set(trainingDays()); let best=0,run=0,prev=null;
+  for(const k of trainingDays()){
+    const y=new Date(k+'T12:00'); y.setDate(y.getDate()-1);
+    run=prev===dayKey(y)?run+1:1; best=Math.max(best,run); prev=k;
+  }
+  let cur=0; const d=new Date(); if(!set.has(dayKey(d))) d.setDate(d.getDate()-1);
+  while(set.has(dayKey(d))){ cur++; d.setDate(d.getDate()-1); }
+  return {cur,best};
+}
+function improvements(){
+  const out=[]; let maxLevel=0,maxDone=0,maxRun=0,run=0,prev=null; const seen=new Set();
+  const list=[...db.sessions].sort((a,b)=>a.t-b.t);
+  list.forEach((s,i)=>{
+    const k=dayKey(s.t), add=x=>out.push({k,x});
+    if(!i) add('Primeira sessão registada');
+    if(s.level>maxLevel){ if(maxLevel) add(`Treinou no nível ${s.level} pela primeira vez`); maxLevel=s.level; }
+    if(s.done.length>maxDone){ if(maxDone) add(`Novo máximo: ${s.done.length} exercícios numa sessão`); maxDone=s.done.length; }
+    if(!seen.has(k)){
+      seen.add(k); const y=new Date(k+'T12:00'); y.setDate(y.getDate()-1);
+      run=prev===dayKey(y)?run+1:1; prev=k;
+      if(run>maxRun){ if(run>1) add(`Recorde: ${run} dias seguidos`); maxRun=run; }
+      if(seen.size%10===0) add(`${seen.size} dias de treino acumulados`);
+    }
+  });
+  const bp=[...db.bp].sort((a,b)=>a.t-b.t);
+  if(bp.length>=10){
+    const a=bp.slice(0,5), b=bp.slice(-5);
+    const ds=Math.round(avg(a.map(x=>x.s))-avg(b.map(x=>x.s))), dd=Math.round(avg(a.map(x=>x.d))-avg(b.map(x=>x.d)));
+    if(ds>=3||dd>=2) out.push({k:dayKey(bp.at(-1).t), x:`Média das últimas 5 medições face às 5 primeiras: máxima ${-ds} mmHg, mínima ${-dd} mmHg`});
+  }
+  return out.sort((a,b)=>b.k.localeCompare(a.k));
+}
+function coach(){
+  const bad=[], tips=[], good=[];
+  const S=db.sessions, days=trainingDays(), wk=since(S,7), wkDays=new Set(wk.map(s=>dayKey(s.t))).size;
+  if(!S.length){ bad.push('Ainda não há nenhuma sessão guardada. Sem dados não há progresso para analisar.'); }
+  else{
+    const gap=Math.round((new Date(dayKey(Date.now())+'T12:00')-new Date(days.at(-1)+'T12:00'))/DAY);
+    if(gap>=2) bad.push(`Falhou ${gap-1} dia(s) seguidos. O último treino foi em ${fmtDay(days.at(-1))}. Marque uma hora fixa e treine hoje, nem que seja só os Kegel.`);
+    const age=(Date.now()-Math.min(...S.map(s=>s.t)))/DAY;
+    if(age>=7&&wkDays<4) bad.push(`Só treinou ${wkDays} dia(s) nos últimos 7. Para o pavimento pélvico aponte para quase todos os dias.`);
+    else if(wkDays>=5) good.push(`${wkDays} dias de treino nos últimos 7.`);
+    if(wk.length){
+      const miss={}; wk.forEach(s=>EX.forEach(e=>{ if(!s.done.includes(e.id)) miss[e.name]=(miss[e.name]||0)+1; }));
+      const worst=Object.entries(miss).sort((a,b)=>b[1]-a[1])[0];
+      if(worst&&worst[1]>=2) bad.push(`Está a fugir de "${worst[0]}": falhou ${worst[1]} vez(es) esta semana. Faça-o primeiro, antes de cansar.`);
+    }
+    const recent=S.slice(-3);
+    if(recent.some(s=>s.pain)) bad.push('Registou dor recentemente. Não suba de nível e, se a dor continuar, consulte um médico ou fisioterapeuta.');
+    else if(recent.length===3&&recent.every(s=>s.effort===1&&s.done.length===s.total)&&days.length>=7*db.level&&db.level<5) tips.push(`As últimas três sessões completas foram leves. Pode passar para o nível ${db.level+1} na aba Percurso.`);
+  }
+  const bp=since(db.bp,14);
+  if(!since(db.bp,7).length) bad.push('Não mede a tensão há mais de 7 dias (ou nunca mediu). Sem isso não sabe se o treino está a ajudar a hipertensão.');
+  if(bp.length){
+    const s=Math.round(avg(bp.map(x=>x.s))), d=Math.round(avg(bp.map(x=>x.d)));
+    const lastBp=db.bp.at(-1);
+    if(lastBp.s>=180||lastBp.d>=110) bad.push('A última medição está muito alta. Contacte um médico hoje.');
+    else if(s>=140||d>=90) bad.push(`Média dos últimos 14 dias: ${s}/${d}. Está acima de 140/90. Leve estes registos ao médico; o exercício sozinho pode não chegar.`);
+    else tips.push(`Média dos últimos 14 dias: ${s}/${d}.`);
+    const before=since(db.bp,14,14);
+    if(bp.length>=3&&before.length>=3) tips.push(`Face aos 14 dias anteriores, a máxima mudou ${Math.round(s-avg(before.map(x=>x.s)))} mmHg.`);
+  }
+  const walk=since(db.walks,7).reduce((t,w)=>t+w.min,0);
+  if(walk<150) bad.push(`Caminhadas registadas esta semana: ${walk} de 150 minutos. Esta é a parte que mais conta para o coração. Faltam ${150-walk}.`);
+  else good.push(`${walk} minutos de caminhada esta semana.`);
+  const sx=db.sexual;
+  if(sx.length>=2&&Date.now()-sx[0].t>84*DAY&&sx.at(-1).v<=sx[0].v) bad.push('Passaram mais de 12 semanas sem melhoria na avaliação sexual. Fale com um urologista: a dificuldade de erecção pode ser sinal de problema vascular ou efeito de um medicamento da tensão.');
+  else tips.push('Os efeitos na função sexual, quando aparecem, medem-se em meses. Registe a sua avaliação uma vez por mês.');
+  tips.push('Reduza o sal e o álcool, não fume e durma o suficiente. Pesam na tensão tanto ou mais do que este treino.');
+  return {bad,tips,good};
+}
+
+/* ---------- ecrãs ---------- */
+const list = a => a.length?'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>':'<p class="muted">Nada a apontar.</p>';
+const clean = x => String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function render(){
+  const st=streaks(), L=db.legacy;
+  const bars=Array.from({length:28},(_,i)=>{const d=new Date(); d.setDate(d.getDate()-27+i);
+    const n=Math.max(0,...db.sessions.filter(s=>dayKey(s.t)===dayKey(d)).map(s=>s.done.length));
+    return `<div title="${fmtDay(dayKey(d))}: ${n}" style="height:${n/EX.length*100}%;opacity:${n?1:.2}"></div>`;}).join('');
+  const bpRows=db.bp.slice(-10).reverse().map(x=>`<tr><td>${fmtDay(dayKey(x.t))}</td><td>${Number(x.s)}/${Number(x.d)}</td></tr>`).join('');
+  $('percurso').innerHTML=`
+  <div class="card"><h2>Resumo</h2>
+    <table><tr><td>Sessões</td><td>${db.sessions.length}</td></tr><tr><td>Dias de treino</td><td>${trainingDays().length}</td></tr>
+    <tr><td>Dias seguidos agora</td><td>${st.cur}</td></tr><tr><td>Melhor sequência</td><td>${st.best}</td></tr></table>
+    ${L?`<p class="muted">Na versão antiga: ${Number(L.sessions)||0} exercícios, ${Number(L.minutes)||0} minutos.</p>`:''}
+    <h2 style="margin-top:12px">Últimos 28 dias</h2><div class="bars">${bars}</div>
+    <label>Nível<select id="level">${[1,2,3,4,5].map(n=>`<option ${n===db.level?'selected':''}>${n}</option>`).join('')}</select></label>
+  </div>
+  <div class="card"><h2>Melhorias dia a dia</h2>${list(improvements().slice(0,20).map(i=>`<b>${fmtDay(i.k)}</b>: ${clean(i.x)}`))}</div>
+  <div class="card"><h2>Caminhada</h2><div class="row"><input id="walk" type="number" min="1" max="600" placeholder="minutos"><button id="addWalk">Registar</button></div></div>
+  <div class="card"><h2>Avaliação sexual (mensal)</h2><div class="row"><select id="sx"><option value="1">1 muito mau</option><option value="2">2 mau</option><option value="3" selected>3 médio</option><option value="4">4 bom</option><option value="5">5 muito bom</option></select><button id="addSx">Registar</button></div>
+    <p class="muted">${db.sexual.slice(-6).map(x=>`${fmtDay(dayKey(x.t))}: ${Number(x.v)}`).join(' | ')||'Sem registos.'}</p></div>
+  <div class="card"><h2>Tensão arterial</h2>${bpRows?`<table><tr><th>Data</th><th>mmHg</th></tr>${bpRows}</table>`:'<p class="muted">Registe no início de cada treino.</p>'}</div>
+  <div class="card"><h2>Cópia de segurança</h2><p class="muted">Se limpar o navegador, perde tudo. Exporte de vez em quando.</p>
+    <div class="row"><button id="exp">Exportar</button><button id="imp">Importar</button></div><input type="file" id="file" accept=".json" hidden></div>`;
+  const c=coach();
+  $('treinador').innerHTML=`
+  <div class="card"><h2>Onde está a falhar</h2>${list(c.bad)}</div>
+  <div class="card"><h2>O que está a correr bem</h2>${c.good.length?list(c.good):'<p class="muted">Ainda nada comprovado pelos registos.</p>'}</div>
+  <div class="card"><h2>Dicas</h2>${list(c.tips)}</div>
+  <div class="card"><h2>Perguntar a uma IA</h2><p class="muted">Esta análise segue regras fixas, não é um modelo de IA. Para uma segunda opinião, copie o relatório e cole num assistente de IA. O relatório contém dados de saúde.</p>
+  <div class="row"><button class="main" id="copy">Copiar relatório</button></div></div>`;
+
+  $('level').onchange=e=>{db.level=+e.target.value; persist(); render();};
+  $('addWalk').onclick=()=>{const min=Math.round(+$('walk').value); if(min>0&&min<=600){db.walks.push({t:Date.now(),min}); persist(); render();}};
+  $('addSx').onclick=()=>{db.sexual.push({t:Date.now(),v:+$('sx').value}); persist(); render();};
+  $('exp').onclick=()=>{const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})); a.download='treino-'+dayKey(Date.now())+'.json'; a.click();};
+  $('imp').onclick=()=>$('file').click();
+  $('file').onchange=async e=>{
+    try{
+      const d=JSON.parse(await e.target.files[0].text());
+      if(!['sessions','bp','walks','sexual'].every(k=>Array.isArray(d[k]))) throw 0;
+      if(!confirm('Substituir os dados actuais por esta cópia?')) return;
+      db=Object.assign(fresh(),d); db.level=Math.min(5,Math.max(1,+db.level||1)); persist(); render();
+    }catch(err){ alert('Ficheiro inválido.'); }
+  };
+  $('copy').onclick=async()=>{
+    const data={objectivo:'baixar hipertensão e fortalecer o pavimento pélvico', nivel:db.level, sessoes:since(db.sessions,28), tensao:since(db.bp,28), caminhadas:since(db.walks,28), avaliacaoSexual:db.sexual.slice(-6)};
+    const text='Analisa os meus registos, sê crítico e aponta riscos. Não presumas o que não está nos dados.\n'+JSON.stringify(data,(k,v)=>k==='t'?dayKey(v):v);
+    try{ await navigator.clipboard.writeText(text); $('copy').textContent='Copiado'; }catch(e){ prompt('Copie o texto:',text); }
+  };
+}
+function show(tab){
+  if(tab!=='treino') pause();
+  for(const id of ['treino','percurso','treinador']) $(id).hidden=id!==tab;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  render();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+render();
+</script>
+</body>
+</html>
