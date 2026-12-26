@@ -489,6 +489,31 @@
   /* onde duração/repetições não descrevem o ritmo do passo, o ciclo é fixo */
   var FIXED = { marcha: 1.1, respiracao: 14 };
 
+  /* [fimDaFase (fração do ciclo), rótulo, é fase de esforço]
+     As frações espelham os keyTimes de cada cena acima. */
+  var PHASES = {
+    kegel: [[0.5, 'CONTRAIA', true], [1, 'RELAXE', false]],
+    kegelRapido: [[0.5, 'CONTRAIA', true], [1, 'SOLTE', false]],
+    ponte: [[0.24, 'SUBA', false], [0.56, 'SEGURE', true], [1, 'DESÇA', false]],
+    parede: [[0.18, 'DESÇA', false], [0.86, 'SEGURE', true], [1, 'SUBA', false]],
+    marcha: [[1, 'MARCHE NO RITMO', false]],
+    respiracao: [[0.286, 'INSPIRE', false], [0.571, 'SEGURE', true], [1, 'EXPIRE', false]],
+    ponteKegel: [[0.2, 'SUBA', false], [0.62, 'CONTRAIA NO TOPO', true], [0.82, 'DESÇA', false], [1, 'REPOSE', false]],
+    alongamento: [[0.16, 'INCLINE', false], [0.86, 'SEGURE', true], [1, 'VOLTE', false]]
+  };
+
+  function phaseAt(ex, elapsed) {
+    var table = ex && PHASES[ex.anim];
+    if (!table) return null;
+    var cycle = cycleSeconds(ex);
+    var f = cycle > 0 ? ((elapsed % cycle) + cycle) % cycle / cycle : 0;
+    for (var i = 0; i < table.length; i++) {
+      if (f < table[i][0]) return { label: table[i][1], hot: !!table[i][2], index: i, total: table.length, fraction: f };
+    }
+    var last = table[table.length - 1];
+    return { label: last[1], hot: !!last[2], index: table.length - 1, total: table.length, fraction: f };
+  }
+
   function cycleSeconds(ex) {
     if (!ex) return 4;
     if (FIXED[ex.anim]) return FIXED[ex.anim];
@@ -525,6 +550,7 @@
   global.PelvicAnimations = {
     render: render,
     cycleSeconds: cycleSeconds,
+    phaseAt: phaseAt,
     pause: function (root) { eachSvg(root, 'pauseAnimations'); },
     play: function (root) { eachSvg(root, 'unpauseAnimations'); }
   };

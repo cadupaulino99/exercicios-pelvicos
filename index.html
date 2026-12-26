@@ -49,6 +49,21 @@
         .benefits li:before { content: "✓ "; color: #4CAF50; font-weight: bold; margin-right: 8px; }
         .warning { background: #fff3cd; border: 1px solid #ffc107; border-radius: 12px; padding: 16px; margin-top: 20px; color: #856404; }
         .warning-title { font-weight: bold; margin-bottom: 8px; }
+        .session-guide { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: -4px 0 10px; min-height: 26px; }
+        .guide-phase { font-size: 15px; font-weight: 800; letter-spacing: 1px; color: #667eea; transition: color 0.2s; }
+        .guide-phase.hot { color: #e0384a; }
+        .guide-phase.idle { color: #9aa2c7; font-weight: 600; letter-spacing: 0.4px; }
+        .guide-rep { font-size: 13px; color: #666; white-space: nowrap; }
+        .overlay { position: fixed; inset: 0; background: rgba(30, 27, 75, 0.55); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50; animation: overlayIn 0.25s ease-out; }
+        .overlay[hidden] { display: none; }
+        .done-card { background: white; border-radius: 20px; padding: 28px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); animation: cardIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+        .done-emoji { font-size: 56px; line-height: 1; }
+        .done-card h2 { color: #667eea; margin: 12px 0 8px; font-size: 24px; }
+        .done-card p { color: #555; line-height: 1.5; }
+        .done-card .btn { margin-top: 20px; }
+        @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes cardIn { from { transform: scale(0.85) translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .overlay, .done-card { animation: none; } }
         @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
         .timer-active { animation: pulse 1s infinite; }
     </style>
@@ -73,6 +88,10 @@
             </div>
             <div class="animation-container" id="animationContainer"></div>
             <div class="timer"><div class="timer-display" id="timerDisplay">00:30</div></div>
+            <div class="session-guide" role="status" aria-live="polite">
+                <span class="guide-phase idle" id="guidePhase">Pronto para iniciar</span>
+                <span class="guide-rep" id="guideRep"></span>
+            </div>
             <div class="exercise-info">
                 <div class="info-item"><div class="info-value" id="repsValue">10</div><div class="info-label">Repetições</div></div>
                 <div class="info-item"><div class="info-value" id="durationValue">30s</div><div class="info-label">Duração</div></div>
@@ -101,6 +120,14 @@
             <div class="warning-title">⚠️ Importante:</div>
             Consulte seu médico antes de iniciar, especialmente se tiver hipertensão. Comece devagar e aumente gradualmente.
         </div>
+        <div class="overlay" id="doneOverlay" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
+            <div class="done-card">
+                <div class="done-emoji">🎉</div>
+                <h2 id="doneTitle">Série completa!</h2>
+                <p id="doneText">Você terminou todos os exercícios de hoje.</p>
+                <button class="btn btn-primary" id="doneClose">Fechar</button>
+            </div>
+        </div>
     </div>
 
     <script src="animations/exercise-animations.js"></script>
@@ -119,15 +146,23 @@
         let currentExercise = 0, timer = null, timeLeft = 0, isRunning = false;
         const animHost = document.getElementById('animationContainer');
 
-        function loadStats() {
+        /* O total é guardado em segundos. Acumular frações de minuto e arredondar a
+           cada gravação perdia tempo: uma série de 45s era registrada como 1 minuto. */
+        function readStats() {
             const stats = JSON.parse(localStorage.getItem('exerciseStats') || '{}');
-            document.getElementById('totalSessions').textContent = stats.sessions || 0;
-            document.getElementById('streak').textContent = stats.streak || 0;
-            document.getElementById('totalMinutes').textContent = stats.minutes || 0;
+            if (stats.seconds === undefined) stats.seconds = (stats.minutes || 0) * 60;
+            return stats;
         }
 
-        function saveStats(sessions, streak, minutes) {
-            localStorage.setItem('exerciseStats', JSON.stringify({ sessions, streak, minutes }));
+        function loadStats() {
+            const stats = readStats();
+            document.getElementById('totalSessions').textContent = stats.sessions || 0;
+            document.getElementById('streak').textContent = stats.streak || 0;
+            document.getElementById('totalMinutes').textContent = Math.round((stats.seconds || 0) / 60);
+        }
+
+        function saveStats(stats) {
+            localStorage.setItem('exerciseStats', JSON.stringify({ sessions: stats.sessions, streak: stats.streak, seconds: stats.seconds }));
         }
 
         function displayExercise() {
@@ -144,6 +179,30 @@
             PelvicAnimations.play(animHost);
             timeLeft = ex.duration;
             updateTimerDisplay();
+            updateGuide();
+        }
+
+        function updateGuide() {
+            const ex = exercises[currentExercise];
+            const cycle = PelvicAnimations.cycleSeconds(ex);
+            const elapsed = ex.duration - timeLeft;
+            const phaseEl = document.getElementById('guidePhase');
+            const repEl = document.getElementById('guideRep');
+            if (!isRunning) {
+                phaseEl.textContent = elapsed > 0 ? '⏸ Pausado' : 'Pronto para iniciar';
+                phaseEl.className = 'guide-phase idle';
+                repEl.textContent = '';
+                return;
+            }
+            /* um único relógio para a contagem e para o desenho */
+            const svg = animHost.querySelector('svg');
+            if (svg && typeof svg.setCurrentTime === 'function') svg.setCurrentTime(elapsed % cycle);
+            const phase = PelvicAnimations.phaseAt(ex, elapsed);
+            phaseEl.textContent = phase ? phase.label : 'MANTENHA';
+            phaseEl.className = 'guide-phase' + (phase && phase.hot ? ' hot' : '');
+            repEl.textContent = ex.reps > 1
+                ? 'Repetição ' + Math.min(ex.reps, Math.floor(elapsed / cycle) + 1) + ' de ' + ex.reps
+                : 'Mantendo ' + elapsed + 's';
         }
 
         function updateTimerDisplay() {
@@ -155,6 +214,7 @@
             if (isRunning) {
                 isRunning = false; clearInterval(timer);
                 PelvicAnimations.pause(animHost);
+                updateGuide();
                 document.getElementById('btnStart').textContent = '▶ Continuar';
                 document.getElementById('timerDisplay').classList.remove('timer-active');
                 return;
@@ -164,7 +224,7 @@
             document.getElementById('btnStart').textContent = '⏸ Pausar';
             document.getElementById('timerDisplay').classList.add('timer-active');
             timer = setInterval(() => {
-                timeLeft--; updateTimerDisplay();
+                timeLeft--; updateTimerDisplay(); updateGuide();
                 if (timeLeft <= 0) completeExercise();
             }, 1000);
         }
@@ -174,9 +234,10 @@
             PelvicAnimations.pause(animHost);
             document.getElementById('btnStart').textContent = '✓ Concluído';
             document.getElementById('timerDisplay').classList.remove('timer-active');
-            const stats = JSON.parse(localStorage.getItem('exerciseStats') || '{}');
+            const ex = exercises[currentExercise];
+            const stats = readStats();
             stats.sessions = (stats.sessions || 0) + 1;
-            stats.minutes = (stats.minutes || 0) + exercises[currentExercise].duration / 60;
+            stats.seconds = (stats.seconds || 0) + ex.duration;
             const today = new Date().toDateString();
             const lastDate = localStorage.getItem('lastExerciseDate');
             if (lastDate !== today) {
@@ -184,12 +245,35 @@
                 stats.streak = (lastDate === yesterday.toDateString()) ? (stats.streak || 0) + 1 : 1;
                 localStorage.setItem('lastExerciseDate', today);
             }
-            saveStats(stats.sessions, stats.streak, Math.round(stats.minutes));
+            saveStats(stats);
             loadStats();
+            document.getElementById('guidePhase').textContent = '✓ Concluído';
+            document.getElementById('guidePhase').className = 'guide-phase';
+            document.getElementById('guideRep').textContent = ex.reps > 1 ? ex.reps + ' repetições' : ex.duration + 's';
             setTimeout(() => {
                 if (currentExercise < exercises.length - 1) nextExercise();
-                else { alert('🎉 Parabéns! Você completou todos os exercícios de hoje!'); currentExercise = 0; displayExercise(); document.getElementById('btnStart').textContent = '▶ Iniciar'; }
+                else showDone();
             }, 1000);
+        }
+
+        /* alert() é bloqueado no iOS em modo standalone; o feedback é DOM */
+        function showDone() {
+            const stats = readStats();
+            const sessions = stats.sessions || 0;
+            const minutes = Math.round((stats.seconds || 0) / 60);
+            document.getElementById('doneText').textContent =
+                'Você terminou todos os exercícios de hoje: ' + sessions +
+                (sessions === 1 ? ' sessão' : ' sessões') + ' e ' + minutes +
+                (minutes === 1 ? ' minuto' : ' minutos') + ' no total.';
+            document.getElementById('doneOverlay').hidden = false;
+            document.getElementById('doneClose').focus();
+        }
+
+        function closeDone() {
+            document.getElementById('doneOverlay').hidden = true;
+            currentExercise = 0;
+            document.getElementById('btnStart').textContent = '▶ Iniciar';
+            displayExercise();
         }
 
         function nextExercise() {
@@ -211,6 +295,8 @@
         document.getElementById('btnStart').addEventListener('click', startExercise);
         document.getElementById('btnNext').addEventListener('click', nextExercise);
         document.getElementById('btnPrevious').addEventListener('click', previousExercise);
+        document.getElementById('doneClose').addEventListener('click', closeDone);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('doneOverlay').hidden) closeDone(); });
         loadStats(); displayExercise();
     </script>
 </body>
