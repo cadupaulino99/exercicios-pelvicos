@@ -21,46 +21,8 @@
         .exercise-name { font-size: 22px; font-weight: bold; color: #333; }
         .exercise-category { background: #667eea; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; }
         
-        .animation-container { width: 100%; height: 200px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 12px; margin: 20px 0; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-        .figure { position: relative; width: 80px; height: 120px; }
-        
-        .kegel-figure .body { width: 40px; height: 60px; background: #667eea; border-radius: 20px 20px 10px 10px; position: absolute; top: 30px; left: 20px; }
-        .kegel-figure .head { width: 30px; height: 30px; background: #ffd4a3; border-radius: 50%; position: absolute; top: 0; left: 25px; }
-        .kegel-figure .pelvis { width: 50px; height: 30px; background: #ff6b6b; border-radius: 50%; position: absolute; top: 70px; left: 15px; animation: pelvisContract 2s ease-in-out infinite; }
-        @keyframes pelvisContract { 0%, 100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(0.8); opacity: 1; } }
-
-        .bridge-figure .body { width: 80px; height: 20px; background: #667eea; border-radius: 10px; position: absolute; top: 80px; left: 0; }
-        .bridge-figure .hips { width: 40px; height: 40px; background: #ff6b6b; border-radius: 50%; position: absolute; top: 50px; left: 20px; animation: hipsLift 3s ease-in-out infinite; }
-        .bridge-figure .legs { width: 15px; height: 50px; background: #667eea; border-radius: 8px; position: absolute; top: 60px; }
-        .bridge-figure .legs.left { left: 5px; transform: rotate(-20deg); }
-        .bridge-figure .legs.right { right: 5px; transform: rotate(20deg); }
-        @keyframes hipsLift { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.1); } }
-
-        .squat-figure .body { width: 40px; height: 50px; background: #667eea; border-radius: 20px 20px 10px 10px; position: absolute; top: 20px; left: 20px; }
-        .squat-figure .head { width: 30px; height: 30px; background: #ffd4a3; border-radius: 50%; position: absolute; top: 0; left: 25px; }
-        .squat-figure .legs { width: 15px; height: 40px; background: #667eea; border-radius: 8px; position: absolute; top: 60px; animation: legsBend 3s ease-in-out infinite; }
-        .squat-figure .legs.left { left: 15px; }
-        .squat-figure .legs.right { right: 15px; }
-        @keyframes legsBend { 0%, 100% { height: 40px; } 50% { height: 25px; } }
-
-        .walk-figure .body { width: 40px; height: 50px; background: #667eea; border-radius: 20px 20px 10px 10px; position: absolute; top: 20px; left: 20px; }
-        .walk-figure .head { width: 30px; height: 30px; background: #ffd4a3; border-radius: 50%; position: absolute; top: 0; left: 25px; }
-        .walk-figure .legs { width: 15px; height: 40px; background: #667eea; border-radius: 8px; position: absolute; top: 60px; }
-        .walk-figure .legs.left { left: 15px; animation: legWalkLeft 1s ease-in-out infinite; }
-        .walk-figure .legs.right { right: 15px; animation: legWalkRight 1s ease-in-out infinite; }
-        @keyframes legWalkLeft { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
-        @keyframes legWalkRight { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(-20deg); } }
-
-        .breath-figure .body { width: 50px; height: 60px; background: #667eea; border-radius: 25px 25px 15px 15px; position: absolute; top: 30px; left: 15px; animation: chestExpand 4s ease-in-out infinite; }
-        .breath-figure .head { width: 30px; height: 30px; background: #ffd4a3; border-radius: 50%; position: absolute; top: 0; left: 25px; }
-        .breath-figure .arms { width: 100px; height: 10px; background: #667eea; border-radius: 5px; position: absolute; top: 50px; left: -10px; animation: armsExpand 4s ease-in-out infinite; }
-        @keyframes chestExpand { 0%, 100% { width: 50px; } 50% { width: 60px; } }
-        @keyframes armsExpand { 0%, 100% { width: 100px; } 50% { width: 120px; } }
-
-        .stretch-figure .body { width: 40px; height: 50px; background: #667eea; border-radius: 20px 20px 10px 10px; position: absolute; top: 30px; left: 20px; transform-origin: bottom center; animation: bodyBend 3s ease-in-out infinite; }
-        .stretch-figure .head { width: 30px; height: 30px; background: #ffd4a3; border-radius: 50%; position: absolute; top: 0; left: 25px; }
-        .stretch-figure .legs { width: 80px; height: 15px; background: #667eea; border-radius: 8px; position: absolute; top: 80px; left: 0; }
-        @keyframes bodyBend { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(45deg); } }
+        .animation-container { width: 100%; height: 240px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 12px; margin: 20px 0; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .animation-container svg { pointer-events: none; }
 
         .timer { text-align: center; margin: 24px 0; }
         .timer-display { font-size: 64px; font-weight: bold; color: #667eea; font-family: 'Courier New', monospace; }
@@ -141,19 +103,21 @@
         </div>
     </div>
 
+    <script src="animations/exercise-animations.js"></script>
     <script>
         const exercises = [
-            { name: "Kegel Básico", duration: 30, reps: 10, instructions: "Contraia os músculos pélvicos (como se segurasse urina) por 5 segundos, depois relaxe por 5 segundos. Repita 10 vezes.", category: "Pélvica", animation: '<div class="figure kegel-figure"><div class="head"></div><div class="body"></div><div class="pelvis"></div></div>' },
-            { name: "Kegel Rápido", duration: 20, reps: 15, instructions: "Contraia e relaxe os músculos pélvicos rapidamente (1 segundo cada). Faça 15 repetições rápidas.", category: "Pélvica", animation: '<div class="figure kegel-figure" style="animation-duration: 0.5s;"><div class="head"></div><div class="body"></div><div class="pelvis" style="animation-duration: 0.5s;"></div></div>' },
-            { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure 3 segundos. Desça devagar.", category: "Pélvica", animation: '<div class="figure bridge-figure"><div class="hips"></div><div class="body"></div><div class="legs left"></div><div class="legs right"></div></div>' },
-            { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha 30 segundos.", category: "Circulação", animation: '<div class="figure squat-figure"><div class="head"></div><div class="body"></div><div class="legs left"></div><div class="legs right"></div></div>' },
-            { name: "Caminhada no Lugar", duration: 60, reps: 1, instructions: "Marche no lugar elevando os joelhos. Mantenha ritmo constante. Ótimo para pressão arterial.", category: "Cardio", animation: '<div class="figure walk-figure"><div class="head"></div><div class="body"></div><div class="legs left"></div><div class="legs right"></div></div>' },
-            { name: "Respiração Diafragmática", duration: 30, reps: 10, instructions: "Inspire profundamente pelo nariz (4s), segure (4s), expire pela boca (6s). Reduz estresse.", category: "Relaxamento", animation: '<div class="figure breath-figure"><div class="head"></div><div class="body"></div><div class="arms"></div></div>' },
-            { name: "Kegel com Ponte", duration: 50, reps: 10, instructions: "Faça ponte pélvica e contraia músculos pélvicos no topo. Segure 5 segundos.", category: "Pélvica", animation: '<div class="figure bridge-figure"><div class="hips" style="animation-duration: 2s;"></div><div class="body"></div><div class="legs left"></div><div class="legs right"></div></div>' },
-            { name: "Alongamento Pélvico", duration: 40, reps: 5, instructions: "Sente-se com pernas abertas. Incline-se para frente mantendo costas retas. Segure 20 segundos.", category: "Flexibilidade", animation: '<div class="figure stretch-figure"><div class="head"></div><div class="body"></div><div class="legs"></div></div>' }
+            { name: "Kegel Básico", duration: 30, reps: 10, instructions: "Contraia os músculos pélvicos (como se segurasse urina) por 5 segundos, depois relaxe por 5 segundos. Repita 10 vezes.", category: "Pélvica", anim: "kegel" },
+            { name: "Kegel Rápido", duration: 20, reps: 15, instructions: "Contraia e relaxe os músculos pélvicos rapidamente (1 segundo cada). Faça 15 repetições rápidas.", category: "Pélvica", anim: "kegelRapido" },
+            { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure 3 segundos. Desça devagar.", category: "Pélvica", anim: "ponte" },
+            { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha 30 segundos.", category: "Circulação", anim: "parede" },
+            { name: "Caminhada no Lugar", duration: 60, reps: 1, instructions: "Marche no lugar elevando os joelhos. Mantenha ritmo constante. Ótimo para pressão arterial.", category: "Cardio", anim: "marcha" },
+            { name: "Respiração Diafragmática", duration: 30, reps: 10, instructions: "Inspire profundamente pelo nariz (4s), segure (4s), expire pela boca (6s). Reduz estresse.", category: "Relaxamento", anim: "respiracao" },
+            { name: "Kegel com Ponte", duration: 50, reps: 10, instructions: "Faça ponte pélvica e contraia músculos pélvicos no topo. Segure 5 segundos.", category: "Pélvica", anim: "ponteKegel" },
+            { name: "Alongamento Pélvico", duration: 40, reps: 5, instructions: "Sente-se com pernas abertas. Incline-se para frente mantendo costas retas. Segure 20 segundos.", category: "Flexibilidade", anim: "alongamento" }
         ];
 
         let currentExercise = 0, timer = null, timeLeft = 0, isRunning = false;
+        const animHost = document.getElementById('animationContainer');
 
         function loadStats() {
             const stats = JSON.parse(localStorage.getItem('exerciseStats') || '{}');
@@ -176,7 +140,8 @@
             document.getElementById('currentNum').textContent = currentExercise + 1;
             document.getElementById('totalExercises').textContent = exercises.length;
             document.getElementById('progressFill').style.width = ((currentExercise + 1) / exercises.length * 100) + '%';
-            document.getElementById('animationContainer').innerHTML = ex.animation;
+            animHost.innerHTML = PelvicAnimations.render(ex);
+            PelvicAnimations.play(animHost);
             timeLeft = ex.duration;
             updateTimerDisplay();
         }
@@ -189,11 +154,13 @@
         function startExercise() {
             if (isRunning) {
                 isRunning = false; clearInterval(timer);
+                PelvicAnimations.pause(animHost);
                 document.getElementById('btnStart').textContent = '▶ Continuar';
                 document.getElementById('timerDisplay').classList.remove('timer-active');
                 return;
             }
             isRunning = true;
+            PelvicAnimations.play(animHost);
             document.getElementById('btnStart').textContent = '⏸ Pausar';
             document.getElementById('timerDisplay').classList.add('timer-active');
             timer = setInterval(() => {
@@ -204,6 +171,7 @@
 
         function completeExercise() {
             clearInterval(timer); isRunning = false;
+            PelvicAnimations.pause(animHost);
             document.getElementById('btnStart').textContent = '✓ Concluído';
             document.getElementById('timerDisplay').classList.remove('timer-active');
             const stats = JSON.parse(localStorage.getItem('exerciseStats') || '{}');
