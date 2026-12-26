@@ -493,7 +493,7 @@
     if (!ex) return 4;
     if (FIXED[ex.anim]) return FIXED[ex.anim];
     if (ex.reps > 1 && ex.duration) {
-      return Math.min(8, Math.max(0.8, ex.duration / ex.reps));
+      return Math.min(15, Math.max(0.8, ex.duration / ex.reps));
     }
     return ex.duration || 4;
   }
