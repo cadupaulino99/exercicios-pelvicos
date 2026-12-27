@@ -20,7 +20,16 @@
     marcha:      { src: 'highknees',   speed: 0.88 },
     respiracao:  { src: 'deepbreath',  speed: 0.45 },
     ponteKegel:  { src: 'glutebridge', speed: 1.2,  lens: true, zoom: 1.5, origin: '50% 62%' },
-    alongamento: { src: 'childspose',  speed: 0.55, zoom: 1.65, origin: '50% 60%' }
+    alongamento: { src: 'childspose',  speed: 0.55, zoom: 1.65, origin: '50% 60%' },
+    /* Dia-a-dia: Flatreps (cadeira), LottieFiles (caminhada) e pictogramas originais */
+    diaChair:    { src: 'sitstand',    speed: 0.57, zoom: 1.35, origin: '50% 62%' },
+    diaWall:     { src: 'wallpush',    speed: 0.75, zoom: 1.3,  origin: '42% 52%' },
+    diaCalf:     { src: 'calf',        speed: 1.0,  zoom: 1.3,  origin: '50% 82%' },
+    diaScap:     { src: 'scap',        speed: 0.75, zoom: 1.2,  origin: '50% 70%' },
+    diaChin:     { src: 'chintuck',    speed: 0.6,  zoom: 1.3,  origin: '50% 58%' },
+    diaBack:     { src: 'backext',     speed: 0.6,  zoom: 1.3,  origin: '50% 82%' },
+    diaHip:      { src: 'hipstretch',  speed: 0.5,  zoom: 1.25, origin: '50% 70%' },
+    diaWalk:     { src: 'walkingday',  speed: 1.0 }
   };
 
   /* Lente anatómica: bacia esquemática com o plano do assoalho pélvico.
@@ -34,7 +43,7 @@
     '</svg>';
 
 /* onde duração/repetições não descrevem o ritmo do passo, o ciclo é fixo */
-  var FIXED = { marcha: 1.1, respiracao: 14 };
+  var FIXED = { marcha: 1.1, respiracao: 10, diaWalk: 1.02 };
 
   /* [fimDaFase (fração do ciclo), rótulo, é fase de esforço]
      As frações definem quando cada fase do guia começa/termina. */
@@ -44,9 +53,17 @@
     ponte: [[0.24, 'SUBA', false], [0.56, 'SEGURE', true], [1, 'DESÇA', false]],
     parede: [[0.18, 'DESÇA', false], [0.86, 'SEGURE', true], [1, 'SUBA', false]],
     marcha: [[1, 'MARCHE NO RITMO', false]],
-    respiracao: [[0.286, 'INSPIRE', false], [0.571, 'SEGURE', true], [1, 'EXPIRE', false]],
+    respiracao: [[0.4, 'INSPIRE', false], [1, 'EXPIRE', false]],
     ponteKegel: [[0.2, 'SUBA', false], [0.62, 'CONTRAIA NO TOPO', true], [0.82, 'DESÇA', false], [1, 'REPOSE', false]],
-    alongamento: [[0.16, 'INCLINE', false], [0.86, 'SEGURE', true], [1, 'VOLTE', false]]
+    alongamento: [[0.16, 'INCLINE', false], [0.86, 'SEGURE', true], [1, 'VOLTE', false]],
+    diaChair: [[0.45, 'LEVANTE', true], [1, 'SENTE-SE DEVAGAR', false]],
+    diaWall: [[0.45, 'APROXIME-SE DA PAREDE', true], [1, 'AFASTE DEVAGAR', false]],
+    diaCalf: [[0.45, 'ELEVE OS CALCANHARES', true], [1, 'BAIXE DEVAGAR', false]],
+    diaScap: [[0.4, 'JUNTE AS OMOPLATAS', true], [1, 'RELAXE', false]],
+    diaChin: [[0.35, 'RECUE O QUEIXO', true], [1, 'RELAXE', false]],
+    diaBack: [[0.4, 'INCLINE PARA TRÁS', true], [1, 'VOLTE DEVAGAR', false]],
+    diaHip: [[0.45, 'ALONGUE A ANCA', true], [1, 'VOLTE DEVAGAR', false]],
+    diaWalk: [[1, 'CAMINHE NO SEU RITMO', false]]
   };
 
   function phaseAt(ex, elapsed) {

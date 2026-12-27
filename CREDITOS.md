@@ -22,7 +22,7 @@ públicos / GitHub Pages — desde que:
   por baixo do palco e neste ficheiro;
 - os ficheiros são fornecidos "as is", sem garantia de qualquer espécie.
 
-As animações `catcow`, `plank` e `childspose` são distribuídas sob **Creative Commons Attribution 4.0
+As animações `catcow`, `plank`, `childspose` e `sitstand` são distribuídas sob **Creative Commons Attribution 4.0
 (CC BY 4.0)** — permite uso livre, incluindo comercial e a publicação dos
 ficheiros, com crédito visível (ver o ficheiro de licenças da Flatreps).
 
@@ -41,6 +41,19 @@ partir de `file://`.
 | `highknees` | High Knees Workout | Bashir Ahmad | <https://lottiefiles.com/free-animation/high-knees-workout-Ym8kDozRNe> | Caminhada no Lugar |
 | `deepbreath` | Deep Breathing Meditation | Musa Ibne sultan | <https://lottiefiles.com/73408-deep-breathing-meditation-animation> | Respiração Diafragmática |
 | `childspose` | Child's Pose | Flatreps | <https://github.com/flatreps/flatreps> (ficheiro `lottie/woman/childs-pose.json`) | Alongamento Pélvico |
+| `sitstand` | Sit-to-stand | Flatreps | <https://github.com/flatreps/flatreps> (ficheiro `lottie/woman/sit-to-stand.json`) | Dia-a-dia: Levantar e Sentar da Cadeira |
+| `walkingday` | Female Character Walking | Muammar Faiq | <https://lottiefiles.com/free-animation/female-character-walking-BrxbM5Jwzc> | Dia-a-dia: Caminhada |
+
+## Pictogramas originais (Dia-a-dia)
+
+As chaves `wallpush` (Flexões na Parede), `calf` (Elevação dos Calcanhares),
+`scap` (Juntar as Omoplatas), `chintuck` (Recuar o Queixo), `backext`
+(Extensão das Costas em Pé) e `hipstretch` (Alongamento da Anca) são animações
+Lottie originais criadas para este projeto (figuras pictográficas em vetor,
+sem ficheiros de terceiros). Não foi encontrada, nas fontes gratuitas
+consultadas, uma animação licenciada que mostrasse fielmente cada um destes
+movimentos; por isso foram desenhadas de raiz em vez de reutilizar animações
+de movimentos diferentes.
 
 ## Reprodutor
 
@@ -49,5 +62,6 @@ partir de `file://`.
 
 ## Elementos originais do projeto
 
-- A lente anatómica do assoalho pélvico sobreposta às animações e a tabela de
-  fases/ritmo dos exercícios são criações originais deste repositório.
+- A lente anatómica do assoalho pélvico sobreposta às animações, a tabela de
+  fases/ritmo dos exercícios e os pictogramas Dia-a-dia identificados acima
+  são criações originais deste repositório.

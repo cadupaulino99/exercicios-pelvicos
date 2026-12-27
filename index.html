@@ -166,6 +166,32 @@
         .instructions-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal-dark); }
         .instructions-text { color: #3E4F4B; line-height: 1.55; font-size: 14.5px; margin-top: 5px; }
 
+        /* ------------------------------------------------- programas / dicas */
+        .program-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
+        .program-tab { appearance: none; border: 0; border-radius: 12px; min-height: 44px; padding: 8px 10px; background: transparent; color: var(--muted); font-family: var(--sans); font-size: 14.5px; font-weight: 800; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
+        .program-tab:hover { color: var(--teal-dark); }
+        .program-tab:focus-visible { outline: 3px solid rgba(232, 106, 74, 0.5); outline-offset: 2px; }
+        .program-tab[aria-pressed="true"] { background: var(--teal-dark); color: #FFF7EA; box-shadow: 0 8px 18px rgba(12, 59, 55, 0.22); }
+
+        .exercise-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; position: relative; z-index: 1; }
+        .tip-item { background: #F7F3EC; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; color: #44554F; font-size: 13.5px; line-height: 1.5; }
+        .tip-stop { background: #FFF4E0; border-color: #F0D9A8; color: #7A5B12; }
+        .tip-label { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--teal-dark); margin-bottom: 5px; }
+        .tip-stop .tip-label { color: #8A5A00; }
+        .tip-safety { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(138, 90, 0, 0.18); font-weight: 700; }
+        @media (max-width: 430px) { .exercise-tips { grid-template-columns: 1fr; } }
+
+        .reminder { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px; margin-top: 16px; }
+        .reminder[hidden] { display: none; }
+        .reminder-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+        .reminder h3 { font-family: var(--serif); font-size: 20px; font-weight: 600; }
+        .reminder-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--teal-dark); cursor: pointer; white-space: nowrap; margin-top: 3px; }
+        .reminder-toggle input { width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer; }
+        .reminder p { color: #54665F; font-size: 14px; line-height: 1.6; margin-top: 8px; }
+        .reminder select { font-family: var(--sans); font-size: 14px; font-weight: 700; color: var(--ink); background: #F7F3EC; border: 1px solid var(--line); border-radius: 9px; padding: 4px 8px; }
+        .reminder-note { font-size: 12.5px !important; color: var(--muted) !important; border-top: 1px solid #EFE7D8; padding-top: 10px; }
+        .reminder-status { font-weight: 700; color: var(--teal-dark) !important; }
+
         /* --------------------------------------------------------- controlos */
                 .controls {
             position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 40;
@@ -295,6 +321,11 @@
             <div class="stat-card"><div class="stat-value" id="totalMinutes">0</div><div class="stat-label">Minutos</div></div>
         </section>
 
+        <div class="program-tabs" role="group" aria-label="Escolher programa">
+            <button class="program-tab" id="tabPelvic" type="button" aria-pressed="true">Pélvico</button>
+            <button class="program-tab" id="tabDaily" type="button" aria-pressed="false">Dia-a-dia</button>
+        </div>
+
         <div class="counter-row">
             <span class="counter-label">Exercício <strong id="currentNum">01</strong> <span class="counter-muted">de <span id="totalExercises">08</span></span></span>
             <span class="progress-pct" id="progressPct">13%</span>
@@ -322,7 +353,7 @@
                 </div>
             </div>
             <div class="time-progress" aria-hidden="true"><div class="time-progress-fill" id="timerProgressFill"></div></div>
-            <p class="anim-credits">Animações: LottieFiles (Lottie Simple License) — 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan · Flatreps (CC BY 4.0).</p>
+            <p class="anim-credits" id="animCredits">Animações: LottieFiles (Lottie Simple License) — 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan · Flatreps (CC BY 4.0).</p>
 
             <div class="exercise-info">
                 <div class="info-item">
@@ -349,16 +380,42 @@
                 </div>
             </div>
 
+            <div class="exercise-tips">
+                <div class="tip-item">
+                    <span class="tip-label">Erro comum</span>
+                    <span id="commonErrorText"></span>
+                </div>
+                <div class="tip-item tip-stop">
+                    <span class="tip-label">Quando parar</span>
+                    <span id="stopText"></span>
+                    <span class="tip-safety">Respire normalmente, sem prender o ar. Pare de imediato se sentir dor no peito, tonturas ou falta de ar.</span>
+                </div>
+            </div>
+
                     </section>
 
-        <section class="benefits" aria-label="Benefícios">
-            <h3>Benefícios</h3>
+        <section class="reminder" id="breakReminder" aria-label="Lembrete de pausa" hidden>
+            <div class="reminder-head">
+                <h3>Pausa para quem está sentado</h3>
+                <label class="reminder-toggle"><input type="checkbox" id="reminderEnabled"> Ativar lembrete</label>
+            </div>
+            <p>Se trabalha muito tempo sentado, ative um lembrete a cada
+                <select id="reminderMinutes" aria-label="Intervalo do lembrete em minutos">
+                    <option value="30">30 minutos</option>
+                    <option value="45" selected>45 minutos</option>
+                    <option value="60">60 minutos</option>
+                </select>
+                para se levantar, caminhar um pouco e fazer alguns movimentos do Dia-a-dia.</p>
+            <p class="reminder-note" id="reminderStatus">Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso — para isso seria necessária uma app instalada ou um serviço de notificações.</p>
+        </section>
+
+        <section class="benefits" aria-label="A ter em conta">
+            <h3>A ter em conta</h3>
             <ul>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Fortalece a musculatura pélvica</li>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Melhora o desempenho sexual</li>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Auxilia no controle da pressão arterial</li>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Aumenta a circulação sanguínea</li>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Reduz o estresse e a ansiedade</li>
+                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Sessões curtas e guiadas, com fases e temporizador</li>
+                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Dia-a-dia sem aparelhos de ginásio — só cadeira ou parede quando indicado</li>
+                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Respire sem prender o ar e pare se sentir dor no peito, tonturas ou falta de ar</li>
+                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Esta app não trata hipertensão nem substitui a orientação de um profissional de saúde</li>
             </ul>
         </section>
 
@@ -368,7 +425,7 @@
             </span>
             <div>
                 <div class="warning-title">Antes de começar</div>
-                <div class="warning-text">Consulte um profissional de saúde antes de iniciar, especialmente se tiver hipertensão. Comece devagar e aumente gradualmente.</div>
+                <div class="warning-text">Esta app é apenas informativa e não é um tratamento — incluindo para a hipertensão. Consulte um profissional de saúde antes de iniciar, especialmente se tiver pressão arterial elevada ou outra condição de saúde. Comece devagar e aumente gradualmente.</div>
             </div>
         </div>
 
@@ -404,16 +461,31 @@
     <script src="animations/lottie-data.js"></script>
     <script src="animations/lottie-player.js"></script>
     <script>
-        const exercises = [
-            { name: "Mobilidade Pélvica", duration: 80, reps: 10, instructions: "Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.", category: "Mobilidade", anim: "catcow" },
-            { name: "Prancha", duration: 30, reps: 3, instructions: "Apoie os antebraços e as pontas dos pés, mantendo o corpo em linha reta da cabeça aos calcanhares. Contraia abdómen, glúteos e pélvis e mantenha, respirando calmamente.", category: "Core", anim: "plank" },
-            { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure um instante no topo. Desça devagar.", category: "Pélvica", anim: "ponte" },
-            { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha alguns segundos e suba ligeiramente antes de repetir.", category: "Circulação", anim: "parede" },
-            { name: "Caminhada no Lugar", duration: 60, reps: 1, instructions: "Marche no lugar elevando os joelhos. Mantenha ritmo constante. Ótimo para pressão arterial.", category: "Cardio", anim: "marcha" },
-            { name: "Respiração Diafragmática", duration: 42, reps: 3, instructions: "Inspire profundamente pelo nariz (4s), segure (4s), expire pela boca (6s). Repita 3 ciclos. Reduz estresse.", category: "Relaxamento", anim: "respiracao" },
-            { name: "Kegel com Ponte", duration: 50, reps: 10, instructions: "Faça ponte pélvica e contraia músculos pélvicos no topo. Segure 2 segundos com a pélvis contraída.", category: "Pélvica", anim: "ponteKegel" },
-            { name: "Alongamento Pélvico", duration: 40, reps: 5, instructions: "De joelhos, sente-se sobre os calcanhares e incline o tronco para a frente, estendendo os braços. Segure alguns segundos e volte devagar.", category: "Flexibilidade", anim: "alongamento" }
-        ];
+        const PROGRAMS = {
+            pelvico: [
+            { name: "Mobilidade Pélvica", duration: 80, reps: 10, instructions: "Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.", category: "Mobilidade", anim: "catcow", commonError: "Mexer só a cabeça e os ombros, sem acompanhar o movimento com a pélvis.", stop: "Pare se sentir dor nos pulsos, joelhos ou ombros." },
+            { name: "Prancha", duration: 30, reps: 3, instructions: "Apoie os antebraços e as pontas dos pés, mantendo o corpo em linha reta da cabeça aos calcanhares. Contraia abdómen, glúteos e pélvis e mantenha, respirando calmamente.", category: "Core", anim: "plank", commonError: "Deixar o quadril cair ou prender o ar durante a manutenção.", stop: "Pare se sentir dor nas costas, ombros ou pulsos." },
+            { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure um instante no topo. Desça devagar.", category: "Pélvica", anim: "ponte", commonError: "Hiperestender as costas no topo em vez de contrair glúteos e pélvis.", stop: "Pare se sentir dor na lombar ou nos joelhos." },
+            { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha alguns segundos e suba ligeiramente antes de repetir.", category: "Circulação", anim: "parede", commonError: "Deixar os joelhos passarem muito à frente dos pés.", stop: "Pare se sentir dor nos joelhos ou tonturas ao subir." },
+            { name: "Caminhada no Lugar", duration: 60, reps: 1, instructions: "Marche no lugar elevando os joelhos. Mantenha ritmo constante e respirando normalmente.", category: "Cardio", anim: "marcha", commonError: "Marchar de forma brusca ou prender o ar para manter o ritmo.", stop: "Pare se sentir dor nas ancas, joelhos ou tornozelos." },
+            { name: "Respiração Diafragmática", duration: 50, reps: 5, instructions: "Inspire pelo nariz contando até 4 e expire devagar pela boca contando até 6, sem prender o ar. Repita 5 ciclos.", category: "Relaxamento", anim: "respiracao", commonError: "Prender o ar no fim da inspiração ou respirar depressa demais.", stop: "Pare se sentir tonturas ou sensação de desmaio." },
+            { name: "Kegel com Ponte", duration: 50, reps: 10, instructions: "Faça ponte pélvica e contraia os músculos pélvicos no topo. Segure brevemente, sem prender o ar, e desça devagar.", category: "Pélvica", anim: "ponteKegel", commonError: "Prender o ar e fazer força com o abdómen em vez de contrair a pélvis.", stop: "Pare se sentir dor pélvica ou lombar." },
+            { name: "Alongamento Pélvico", duration: 40, reps: 5, instructions: "De joelhos, sente-se sobre os calcanhares e incline o tronco para a frente, estendendo os braços. Segure alguns segundos e volte devagar.", category: "Flexibilidade", anim: "alongamento", commonError: "Forçar a amplitude até ao limite em vez de alongar gradualmente.", stop: "Pare se sentir dor nos joelhos, ancas ou ombros." }
+            ],
+            diaadia: [
+            { name: "Levantar e Sentar da Cadeira", duration: 60, reps: 10, instructions: "Numa cadeira firme e estável, sente-se com os pés bem apoiados. Levante-se até ficar de pé e volte a sentar-se devagar, sem usar as mãos se for seguro.", category: "Dia-a-dia", anim: "diaChair", commonError: "Usar as mãos para se impulsionar ou deixar os joelhos virarem para dentro.", stop: "Pare se sentir dor nos joelhos ou nas costas, ou tonturas ao levantar-se." },
+            { name: "Flexões na Parede", duration: 40, reps: 10, instructions: "De frente para uma parede, coloque as mãos à altura dos ombros e afaste os pés. Dobre os cotovelos para aproximar o peito da parede e afaste devagar.", category: "Dia-a-dia", anim: "diaWall", commonError: "Encolher os ombros ou dobrar apenas a cabeça em direção à parede.", stop: "Pare se sentir dor nos ombros ou nos pulsos." },
+            { name: "Elevação dos Calcanhares", duration: 36, reps: 12, instructions: "De pé, segurando um apoio se precisar, suba sobre as pontas dos pés e desça devagar até aos apoios completos.", category: "Dia-a-dia", anim: "diaCalf", commonError: "Rolar os pés para fora ou balançar o corpo para conseguir subir.", stop: "Pare se sentir dor nos tornozelos ou joelhos, ou perda de equilíbrio." },
+            { name: "Juntar as Omoplatas", duration: 32, reps: 8, instructions: "Puxe os ombros para trás e para baixo, juntando as escápulas. Segure 2 a 3 segundos e relaxe, respirando normalmente.", category: "Dia-a-dia", anim: "diaScap", commonError: "Levantar os ombros até às orelhas.", stop: "Pare se sentir dor no pescoço ou nos ombros." },
+            { name: "Recuar o Queixo", duration: 40, reps: 8, instructions: "Sentado com as costas apoiadas, deslize o queixo para trás, como se fizesse uma papada. Segure 2 segundos e volte.", category: "Dia-a-dia", anim: "diaChin", commonError: "Inclinar a cabeça para cima ou para baixo em vez de deslizar para trás.", stop: "Pare se sentir dor no pescoço, tonturas ou dor de cabeça." },
+            { name: "Extensão das Costas em Pé", duration: 30, reps: 6, instructions: "De pé, com as mãos na região lombar, incline-se ligeiramente para trás a partir das ancas. Volte devagar à posição inicial.", category: "Dia-a-dia", anim: "diaBack", commonError: "Inclinar-se demasiado ou prender o ar no esforço.", stop: "Pare se sentir dor na lombar ou nas ancas." },
+            { name: "Alongamento da Anca", duration: 36, reps: 6, instructions: "Faça um passo para trás, com o joelho da frente dobrado e a perna de trás estendida. Sinta alongar a frente da anca e troque de lado a cada repetição.", category: "Dia-a-dia", anim: "diaHip", commonError: "Arquear muito as costas ou deixar o joelho da frente virar para dentro.", stop: "Pare se sentir dor na anca, na coxa ou no joelho." },
+            { name: "Caminhada", duration: 120, reps: 1, instructions: "Caminhe num ritmo em que consiga falar frases curtas, sem prender o ar. Pode caminhar no lugar ou em redor do espaço disponível.", category: "Dia-a-dia", anim: "diaWalk", commonError: "Caminhar depressa demais e perder o controlo da postura.", stop: "Pare se sentir dor nas ancas, joelhos ou tornozelos." }
+            ]
+        };
+
+        let currentProgram = 'pelvico';
+        let exercises = PROGRAMS.pelvico;
 
         let currentExercise = 0, timer = null, timeLeft = 0, isRunning = false;
         const animHost = document.getElementById('animationContainer');
@@ -428,13 +500,17 @@
             document.getElementById('btnStart').innerHTML = BTN_ICONS[icon] + '<span>' + label + '</span>';
         }
 
-        /* Segmentos de progresso da série */
+        /* Segmentos de progresso da série (reconstruídos ao trocar de programa) */
         const segHost = document.getElementById('progressSegments');
-        exercises.forEach(() => {
-            const seg = document.createElement('span');
-            seg.className = 'segment';
-            segHost.appendChild(seg);
-        });
+        function buildProgress() {
+            segHost.innerHTML = '';
+            exercises.forEach(() => {
+                const seg = document.createElement('span');
+                seg.className = 'segment';
+                segHost.appendChild(seg);
+            });
+            updateProgress();
+        }
         function updateProgress() {
             for (let i = 0; i < segHost.children.length; i++) {
                 segHost.children[i].classList.toggle('done', i < currentExercise);
@@ -469,6 +545,11 @@
             document.getElementById('repsValue').textContent = ex.reps;
             document.getElementById('durationValue').textContent = ex.duration + 's';
             document.getElementById('instructionsText').textContent = ex.instructions;
+            document.getElementById('commonErrorText').textContent = ex.commonError || 'Faça o movimento devagar e sem prender o ar.';
+            document.getElementById('stopText').textContent = ex.stop || 'Pare se sentir dor.';
+            document.getElementById('animCredits').textContent = currentProgram === 'diaadia'
+                ? 'Animações: Flatreps (CC BY 4.0) · LottieFiles (Lottie Simple License) — Muammar Faiq · pictogramas originais deste projeto.'
+                : 'Animações: LottieFiles (Lottie Simple License) — 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan · Flatreps (CC BY 4.0).';
             const num = String(currentExercise + 1).padStart(2, '0');
             document.getElementById('currentNum').textContent = num;
             document.getElementById('totalExercises').textContent = String(exercises.length).padStart(2, '0');
@@ -563,7 +644,7 @@
             const sessions = stats.sessions || 0;
             const minutes = Math.round((stats.seconds || 0) / 60);
             document.getElementById('doneText').textContent =
-                'Completou todos os exercícios de hoje — ' + sessions +
+                'Completou todos os exercícios deste programa — ' + sessions +
                 (sessions === 1 ? ' sessão' : ' sessões') + ' e ' + minutes +
                 (minutes === 1 ? ' minuto' : ' minutos') + ' no total.';
             document.getElementById('doneOverlay').hidden = false;
@@ -593,6 +674,26 @@
             displayExercise();
         }
 
+        /* Troca entre os programas Pélvico e Dia-a-dia (secções separadas) */
+        function setProgram(name) {
+            if (name === currentProgram || !PROGRAMS[name]) return;
+            clearInterval(timer); isRunning = false;
+            PelvicPlayer.pause(animHost);
+            setStartBtn('play', 'Iniciar');
+            document.getElementById('timerDisplay').classList.remove('timer-active');
+            currentProgram = name;
+            exercises = PROGRAMS[name];
+            currentExercise = 0;
+            document.getElementById('tabPelvic').setAttribute('aria-pressed', String(name === 'pelvico'));
+            document.getElementById('tabDaily').setAttribute('aria-pressed', String(name === 'diaadia'));
+            document.getElementById('breakReminder').hidden = name !== 'diaadia';
+            buildProgress();
+            displayExercise();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        document.getElementById('tabPelvic').addEventListener('click', () => setProgram('pelvico'));
+        document.getElementById('tabDaily').addEventListener('click', () => setProgram('diaadia'));
+
         document.getElementById('btnStart').addEventListener('click', startExercise);
         document.getElementById('btnNext').addEventListener('click', nextExercise);
         document.getElementById('btnPrevious').addEventListener('click', previousExercise);
@@ -607,7 +708,67 @@
             el.textContent = label.charAt(0).toUpperCase() + label.slice(1);
         })();
 
-        loadStats(); displayExercise();
+        /* Lembrete de pausa opcional.
+           Num site estático não há execução fiável em segundo plano: o temporizador
+           vive nesta página e só avisa enquanto ela estiver aberta. As notificações
+           do navegador são opcionais e só com permissão do utilizador. */
+        const REMINDER_LIMITS = 'Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso — para isso seria necessária uma app instalada ou um serviço de notificações.';
+        let reminderTimer = null;
+        function reminderMinutes() {
+            const v = parseInt(document.getElementById('reminderMinutes').value, 10);
+            return [30, 45, 60].includes(v) ? v : 45;
+        }
+        function saveReminderPrefs() {
+            try {
+                localStorage.setItem('breakReminder', JSON.stringify({
+                    enabled: document.getElementById('reminderEnabled').checked,
+                    minutes: reminderMinutes()
+                }));
+            } catch (e) { /* armazenamento indisponível: o lembrete continua nesta sessão */ }
+        }
+        function setReminderStatus(extra, active) {
+            const el = document.getElementById('reminderStatus');
+            el.textContent = (extra ? extra + ' ' : '') + REMINDER_LIMITS;
+            el.classList.toggle('reminder-status', !!active);
+        }
+        function triggerBreakReminder() {
+            const mins = reminderMinutes();
+            setReminderStatus('Hora de fazer uma pausa: levante-se, caminhe um pouco e faça alguns movimentos do Dia-a-dia.', true);
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try { new Notification('Hora de fazer uma pausa', { body: 'Levante-se e movimente-se por alguns minutos (lembrete a cada ' + mins + ' minutos).' }); } catch (e) { /* sem notificações: fica o aviso na página */ }
+            }
+        }
+        function restartBreakReminder() {
+            if (reminderTimer) { clearInterval(reminderTimer); reminderTimer = null; }
+            saveReminderPrefs();
+            if (!document.getElementById('reminderEnabled').checked) {
+                setReminderStatus('', false);
+                return;
+            }
+            const mins = reminderMinutes();
+            reminderTimer = setInterval(triggerBreakReminder, mins * 60 * 1000);
+            setReminderStatus('Lembrete ativo: a cada ' + mins + ' minutos, enquanto esta página estiver aberta.', true);
+        }
+        function initBreakReminder() {
+            let prefs = null;
+            try { prefs = JSON.parse(localStorage.getItem('breakReminder') || 'null'); } catch (e) { prefs = null; }
+            if (prefs) {
+                document.getElementById('reminderEnabled').checked = !!prefs.enabled;
+                if ([30, 45, 60].includes(prefs.minutes)) document.getElementById('reminderMinutes').value = String(prefs.minutes);
+            }
+            document.getElementById('reminderEnabled').addEventListener('change', (e) => {
+                if (e.target.checked && 'Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission().catch(() => { /* permissão recusada: aviso só na página */ });
+                }
+                restartBreakReminder();
+            });
+            document.getElementById('reminderMinutes').addEventListener('change', restartBreakReminder);
+            if (document.getElementById('reminderEnabled').checked) restartBreakReminder();
+            else setReminderStatus('', false);
+        }
+        initBreakReminder();
+
+        loadStats(); buildProgress(); displayExercise();
     </script>
 </body>
 </html>
