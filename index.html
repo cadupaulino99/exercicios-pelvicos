@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#0f766e">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M14 26 Q32 44 50 26' stroke='%23ffffff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='19' r='4' fill='%23ffffff'/%3E%3C/svg%3E">
     <title>Exercícios diários</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,15 +31,15 @@
             <div class="progress-segments" id="progressSegments" aria-hidden="true"></div>
 
             <section aria-label="Exercício atual">
-                <p class="exercise-category" id="exerciseCategory">Mobilidade</p>
-                <h2 class="exercise-name" id="exerciseName">Mobilidade Pélvica</h2>
+                <p class="exercise-category" id="exerciseCategory">Pélvica</p>
+                <h2 class="exercise-name" id="exerciseName">Kegel Básico</h2>
 
                 <div class="animation-stage" id="animationContainer"></div>
 
                 <div class="timer-row">
                     <div>
                         <span class="timer-label">Tempo restante</span>
-                        <div class="timer-display" id="timerDisplay">01:20</div>
+                        <div class="timer-display" id="timerDisplay">01:40</div>
                     </div>
                     <div class="phase-block" role="status" aria-live="polite">
                         <div id="guidePhase" class="guide-phase is-idle">Pronto para iniciar</div>
@@ -46,8 +48,7 @@
                 </div>
                 <div class="time-progress" aria-hidden="true"><div class="time-progress-fill" id="timerProgressFill"></div></div>
 
-                <p class="dose" id="doseText">10 repetições · 80 segundos</p>
-                <p class="anim-credits" id="animCredits">Animações: LottieFiles (Lottie Simple License) · Flatreps (CC BY 4.0).</p>
+                <p class="dose" id="doseText">10 repetições · 100 segundos</p>
 
                 <div class="controls">
                     <button class="btn" id="btnPrevious" type="button" aria-label="Exercício anterior">Anterior</button>
@@ -57,7 +58,7 @@
 
                 <div class="detail">
                     <h3>Como fazer</h3>
-                    <p id="instructionsText">Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.</p>
+                    <p id="instructionsText">Sentado numa cadeira, com os pés apoiados, contraia os músculos do pavimento pélvico durante 5 segundos e relaxe durante 5 segundos. Respire normalmente, sem prender o ar.</p>
                 </div>
 
                 <div class="detail">
@@ -82,22 +83,12 @@
                         <option value="60">60 minutos</option>
                     </select>
                     para se levantar, caminhar um pouco e fazer alguns movimentos do Dia-a-dia.</p>
-                <p class="reminder-note" id="reminderStatus">Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso — para isso seria necessária uma app instalada ou um serviço de notificações.</p>
+                <p class="reminder-note" id="reminderStatus">Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso. Para isso seria necessária uma app instalada ou um serviço de notificações.</p>
             </section>
 
-            <section class="notes" aria-label="A ter em conta">
-                <h3>A ter em conta</h3>
-                <ul>
-                    <li>Sessões curtas e guiadas, com fases e temporizador.</li>
-                    <li>Dia-a-dia sem aparelhos de ginásio — só cadeira ou parede quando indicado.</li>
-                    <li>Respire sem prender o ar e pare se sentir dor no peito, tonturas ou falta de ar.</li>
-                    <li>Esta app não trata hipertensão nem substitui a orientação de um profissional de saúde.</li>
-                </ul>
-            </section>
-
-            <section class="notes" aria-label="Antes de começar">
+            <section class="health-warning" id="healthWarning" aria-label="Aviso de saúde">
                 <h3>Antes de começar</h3>
-                <p>Esta app é apenas informativa e não é um tratamento — incluindo para a hipertensão. Consulte um profissional de saúde antes de iniciar, especialmente se tiver pressão arterial elevada ou outra condição de saúde. Comece devagar e aumente gradualmente.</p>
+                <p>Esta app é apenas informativa e não é um tratamento, incluindo para a hipertensão. Consulte um profissional de saúde antes de iniciar, especialmente se tiver pressão arterial elevada ou outra condição de saúde. Comece devagar, aumente gradualmente, respire sem prender o ar e pare de imediato se sentir dor no peito, tonturas ou falta de ar.</p>
                 <p class="saved-note">O progresso fica guardado neste dispositivo.</p>
             </section>
         </main>
@@ -119,11 +110,15 @@
                 </div>
             </div>
             <div class="detail">
-                <p>Último treino concluído: <span id="lastWorkout">—</span></p>
+                <p>Último treino concluído: <span id="lastWorkout">Sem registo</span></p>
                 <h3>Como conta</h3>
-                <p>Uma sessão é um treino completo: conta quando termina todos os exercícios de um programa. Os minutos somam os exercícios concluídos. Os dias seguidos voltam a zero depois de um dia completo sem treino.</p>
+                <p>Uma sessão é um treino completo: conta apenas quando todos os exercícios do programa foram concluídos, não quando foram saltados. Os minutos somam os exercícios concluídos. Os dias seguidos voltam a zero depois de um dia completo sem treino.</p>
             </div>
         </main>
+
+        <footer class="credits">
+            <p class="anim-credits" id="animCredits">Créditos das animações em CREDITOS.md.</p>
+        </footer>
     </div>
 
     <div class="overlay" id="doneOverlay" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>

@@ -1,4 +1,4 @@
-/* PelvicPlayer — reprodutor Lottie (lottie-web) para app de exercícios pélvicos.
+/* PelvicPlayer, reprodutor Lottie (lottie-web) para app de exercícios pélvicos.
  *
  * Monta a animação Lottie do exercício atual dentro do palco, mantém a
  * "lente" anatómica do assoalho pélvico sobre os exercícios pélvicos e
@@ -13,23 +13,23 @@
   /* src = chave em PELVIC_LOTTIE; speed ajusta o ciclo natural da animação
      ao ciclo do exercício (duração/repetições); lens = mostra a lente pélvica. */
   var MAP = {
-    catcow:      { src: 'catcow',      speed: 0.4,  zoom: 1.45, origin: '50% 60%' },
-    plank:       { src: 'plank',       speed: 0.39, zoom: 1.5,  origin: '50% 58%' },
-    ponte:       { src: 'glutebridge', speed: 1.6,  lens: true, zoom: 1.5, origin: '50% 62%' },
-    parede:      { src: 'wallsit',     speed: 0.81, zoom: 1.45 },
-    marcha:      { src: 'highknees',   speed: 0.88 },
-    respiracao:  { src: 'deepbreath',  speed: 0.45 },
-    ponteKegel:  { src: 'glutebridge', speed: 1.2,  lens: true, zoom: 1.5, origin: '50% 62%' },
-    alongamento: { src: 'childspose',  speed: 0.55, zoom: 1.65, origin: '50% 60%' },
-    /* Dia-a-dia: Flatreps (cadeira), LottieFiles (caminhada) e pictogramas originais */
-    diaChair:    { src: 'sitstand',    speed: 0.57, zoom: 1.35, origin: '50% 62%' },
+    kegel:       { src: 'kegelchair',  speed: 0.3,  lens: true, zoom: 1.2, origin: '50% 55%' },
+    kegelRapido: { src: 'kegelchair',  speed: 1.5,  lens: true, zoom: 1.2, origin: '50% 55%' },
+    ponte:       { src: 'bridge',      speed: 0.8,  lens: true, zoom: 1.35, origin: '50% 68%' },
+    parede:      { src: 'wallsquat',   speed: 0.6,  zoom: 1.3, origin: '50% 60%' },
+    marcha:      { src: 'marcha',      speed: 2.0,  zoom: 1.1, origin: '50% 55%' },
+    respiracao:  { src: 'breathing',   speed: 0.3,  zoom: 1.2, origin: '50% 55%' },
+    ponteKegel:  { src: 'bridge',      speed: 0.6,  lens: true, zoom: 1.35, origin: '50% 68%' },
+    alongamento: { src: 'stretchpose', speed: 0.375, zoom: 1.45, origin: '50% 80%' },
+    /* Dia-a-dia: pictogramas originais no mesmo estilo único */
+    diaChair:    { src: 'sitstandown', speed: 0.5, zoom: 1.2, origin: '50% 60%' },
     diaWall:     { src: 'wallpush',    speed: 0.75, zoom: 1.3,  origin: '42% 52%' },
     diaCalf:     { src: 'calf',        speed: 1.0,  zoom: 1.3,  origin: '50% 82%' },
     diaScap:     { src: 'scap',        speed: 0.75, zoom: 1.2,  origin: '50% 70%' },
     diaChin:     { src: 'chintuck',    speed: 0.6,  zoom: 1.3,  origin: '50% 58%' },
     diaBack:     { src: 'backext',     speed: 0.6,  zoom: 1.3,  origin: '50% 82%' },
     diaHip:      { src: 'hipstretch',  speed: 0.5,  zoom: 1.25, origin: '50% 70%' },
-    diaWalk:     { src: 'walkingday',  speed: 1.0 }
+    diaWalk:     { src: 'walkingown',  speed: 2.2, zoom: 1.1, origin: '50% 55%' }
   };
 
   /* Lente anatómica: bacia esquemática com o plano do assoalho pélvico.
@@ -48,8 +48,8 @@
   /* [fimDaFase (fração do ciclo), rótulo, é fase de esforço]
      As frações definem quando cada fase do guia começa/termina. */
   var PHASES = {
-    catcow: [[0.5, 'ARQUEIE AS COSTAS', false], [1, 'AFUNDE AS COSTAS', false]],
-    plank: [[1, 'MANTENHA A POSTURA', true]],
+    kegel: [[0.5, 'CONTRAIA', true], [1, 'RELAXE', false]],
+    kegelRapido: [[0.5, 'CONTRAIA', true], [1, 'SOLTE', false]],
     ponte: [[0.24, 'SUBA', false], [0.56, 'SEGURE', true], [1, 'DESÇA', false]],
     parede: [[0.18, 'DESÇA', false], [0.86, 'SEGURE', true], [1, 'SUBA', false]],
     marcha: [[1, 'MARCHE NO RITMO', false]],
@@ -99,13 +99,14 @@
     }
     mode = 'none';
     playing = false;
+    started = false;
   }
 
   function showUnavailable(host, ex) {
     host.innerHTML = '';
     var p = document.createElement('p');
     p.className = 'anim-unavailable';
-    p.textContent = 'Animação indisponível — ' + ((ex && ex.name) || 'exercício');
+    p.textContent = 'Animação indisponível: ' + ((ex && ex.name) || 'exercício');
     host.appendChild(p);
     mode = 'none';
   }
@@ -128,21 +129,20 @@
     }
     host.appendChild(wrap);
     try {
+      /* A animação fica parada no primeiro fotograma até o utilizador tocar
+         em Iniciar; play() arranca do zero e pause()/play() retoma no mesmo ponto. */
       anim = global.lottie.loadAnimation({
         container: wrap,
         renderer: 'svg',
         loop: true,
-        autoplay: !reduced,
+        autoplay: false,
         animationData: data
       });
       anim.setSpeed(cfg.speed);
+      anim.goToAndStop(0, true);
       mode = 'lottie';
-      playing = !reduced;
-      if (reduced) {
-        anim.addEventListener('DOMLoaded', function () {
-          anim.goToAndStop(Math.floor((anim.totalFrames || 1) * 0.35), true);
-        });
-      }
+      playing = false;
+      started = false;
     } catch (e) {
       anim = null;
       showUnavailable(host, ex);
@@ -158,9 +158,16 @@
   }
 
   var playing = false;
+  var started = false;
 
   function play() {
-    if (anim && !reduced) { anim.play(); playing = true; }
+    if (!anim || reduced) return;
+    if (!started) {
+      anim.goToAndStop(0, true);
+      started = true;
+    }
+    anim.play();
+    playing = true;
   }
 
   function pause() {

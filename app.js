@@ -1,7 +1,7 @@
 const PROGRAMS = {
             pelvico: [
-            { name: "Mobilidade Pélvica", duration: 80, reps: 10, instructions: "Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.", category: "Mobilidade", anim: "catcow", commonError: "Mexer só a cabeça e os ombros, sem acompanhar o movimento com a pélvis.", stop: "Pare se sentir dor nos pulsos, joelhos ou ombros." },
-            { name: "Prancha", duration: 30, reps: 3, instructions: "Apoie os antebraços e as pontas dos pés, mantendo o corpo em linha reta da cabeça aos calcanhares. Contraia abdómen, glúteos e pélvis e mantenha, respirando calmamente.", category: "Core", anim: "plank", commonError: "Deixar o quadril cair ou prender o ar durante a manutenção.", stop: "Pare se sentir dor nas costas, ombros ou pulsos." },
+            { name: "Kegel Básico", duration: 100, reps: 10, instructions: "Sentado numa cadeira, com os pés apoiados, contraia os músculos do pavimento pélvico durante 5 segundos e relaxe durante 5 segundos. Respire normalmente, sem prender o ar.", category: "Pélvica", anim: "kegel", commonError: "Fazer força com o abdómen, as coxas ou os glúteos em vez de contrair só o pavimento pélvico.", stop: "Pare se sentir dor pélvica." },
+            { name: "Kegel Rápido", duration: 30, reps: 15, instructions: "Sentado numa cadeira, contraia e relaxe os músculos do pavimento pélvico em ritmo rápido, 1 segundo a contrair e 1 segundo a relaxar. Respire normalmente.", category: "Pélvica", anim: "kegelRapido", commonError: "Fazer força com as coxas ou perder o ritmo rápido da contração.", stop: "Pare se sentir dor pélvica." },
             { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure um instante no topo. Desça devagar.", category: "Pélvica", anim: "ponte", commonError: "Hiperestender as costas no topo em vez de contrair glúteos e pélvis.", stop: "Pare se sentir dor na lombar ou nos joelhos." },
             { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha alguns segundos e suba ligeiramente antes de repetir.", category: "Circulação", anim: "parede", commonError: "Deixar os joelhos passarem muito à frente dos pés.", stop: "Pare se sentir dor nos joelhos ou tonturas ao subir." },
             { name: "Caminhada no Lugar", duration: 60, reps: 1, instructions: "Marche no lugar elevando os joelhos. Mantenha ritmo constante e respirando normalmente.", category: "Cardio", anim: "marcha", commonError: "Marchar de forma brusca ou prender o ar para manter o ritmo.", stop: "Pare se sentir dor nas ancas, joelhos ou tornozelos." },
@@ -30,6 +30,7 @@ const PROGRAMS = {
         let currentExercise = 0, timer = null, isRunning = false;
         let remainingMs = 0, endAt = 0, lastTickAt = 0;
         let isTransitioning = false, workoutCounted = false;
+        let completedExercises = new Set();
         const animHost = document.getElementById('animationContainer');
 
         function setStartBtn(label) {
@@ -50,6 +51,21 @@ const PROGRAMS = {
         function sentenceCase(label) {
             if (!label) return label;
             return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
+        }
+        /* Manter o ecrã ligado enquanto o exercício decorre (onde suportado). */
+        let wakeLock = null;
+        async function acquireWakeLock() {
+            if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', () => { wakeLock = null; });
+            } catch (e) { wakeLock = null; }
+        }
+        function releaseWakeLock() {
+            if (wakeLock) {
+                wakeLock.release().catch(() => {});
+                wakeLock = null;
+            }
         }
 
         /* Segmentos de progresso da série (reconstruídos ao trocar de programa) */
@@ -80,7 +96,7 @@ const PROGRAMS = {
         }
 
         /* Dias seguidos: se o último treino foi há mais de um dia (ou seja, houve
-           um dia completo falhado), a sequência volta a zero — mesmo antes de o
+           um dia completo falhado), a sequência volta a zero, mesmo antes de o
            utilizador treinar outra vez. O valor guardado não é apagado. */
         function dayDiff(fromDateStr) {
             const last = new Date(fromDateStr);
@@ -107,7 +123,7 @@ const PROGRAMS = {
                 const d = last ? new Date(last) : null;
                 lastEl.textContent = d && !isNaN(d.getTime())
                     ? d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })
-                    : '—';
+                    : '-';
             }
         }
 
@@ -123,9 +139,7 @@ const PROGRAMS = {
             document.getElementById('instructionsText').textContent = ex.instructions;
             document.getElementById('commonErrorText').textContent = ex.commonError || 'Faça o movimento devagar e sem prender o ar.';
             document.getElementById('stopText').textContent = ex.stop || 'Pare se sentir dor.';
-            document.getElementById('animCredits').textContent = currentProgram === 'diaadia'
-                ? 'Animações: Flatreps (CC BY 4.0) · LottieFiles (Lottie Simple License) — Muammar Faiq · pictogramas originais deste projeto.'
-                : 'Animações: LottieFiles (Lottie Simple License) — 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan · Flatreps (CC BY 4.0).';
+            document.getElementById('animCredits').textContent = 'Animações: pictogramas originais deste projeto (ver CREDITOS.md).';
             const num = String(currentExercise + 1).padStart(2, '0');
             document.getElementById('currentNum').textContent = num;
             document.getElementById('totalExercises').textContent = String(exercises.length).padStart(2, '0');
@@ -186,6 +200,7 @@ const PROGRAMS = {
             if (isRunning) {
                 remainingMs = Math.max(0, endAt - Date.now());
                 isRunning = false; clearInterval(timer); timer = null;
+                releaseWakeLock();
                 PelvicPlayer.pause(animHost);
                 updateTimerDisplay(); updateGuide();
                 setStartBtn('Continuar');
@@ -195,6 +210,7 @@ const PROGRAMS = {
             isRunning = true;
             endAt = Date.now() + remainingMs;
             lastTickAt = Date.now();
+            acquireWakeLock();
             PelvicPlayer.play(animHost);
             setStartBtn('Pausar');
             document.getElementById('timerDisplay').classList.add('is-active');
@@ -206,17 +222,20 @@ const PROGRAMS = {
             if (isTransitioning) return;
             clearInterval(timer); timer = null; isRunning = false;
             remainingMs = 0;
+            releaseWakeLock();
             PelvicPlayer.pause(animHost);
             PelvicPlayer.setPhase(null);
             setStartBtn('Concluído');
             document.getElementById('timerDisplay').classList.remove('is-active');
             const ex = exercises[currentExercise];
-            const isLast = currentExercise === exercises.length - 1;
+            completedExercises.add(currentExercise);
+            const allDone = completedExercises.size >= exercises.length;
             const stats = readStats();
             /* Os minutos somam por exercício concluído. Uma sessão (treino) e o dia
-               seguido só contam quando o programa inteiro termina — uma vez. */
+               seguido só contam quando todos os exercícios foram concluídos pelo
+               cronómetro, nunca quando foram apenas saltados com os botões. */
             stats.seconds = (stats.seconds || 0) + ex.duration;
-            if (isLast && !workoutCounted) {
+            if (allDone && !workoutCounted) {
                 workoutCounted = true;
                 stats.sessions = (stats.sessions || 0) + 1;
                 const today = new Date().toDateString();
@@ -238,12 +257,12 @@ const PROGRAMS = {
             isTransitioning = true;
             setControlsLocked(true);
             setTimeout(() => {
-                if (currentExercise < exercises.length - 1) {
+                if (allDone) {
+                    showDone();
+                } else {
                     isTransitioning = false;
                     setControlsLocked(false);
                     nextExercise();
-                } else {
-                    showDone();
                 }
             }, 1000);
         }
@@ -254,7 +273,7 @@ const PROGRAMS = {
             const sessions = stats.sessions || 0;
             const minutes = Math.round((stats.seconds || 0) / 60);
             document.getElementById('doneText').textContent =
-                'Completou todos os exercícios deste programa — ' + sessions +
+                'Completou todos os exercícios deste programa. ' + sessions +
                 (sessions === 1 ? ' treino concluído' : ' treinos concluídos') + ' e ' + minutes +
                 (minutes === 1 ? ' minuto' : ' minutos') + ' no total.';
             document.getElementById('doneOverlay').hidden = false;
@@ -266,6 +285,7 @@ const PROGRAMS = {
             isTransitioning = false;
             setControlsLocked(false);
             workoutCounted = false;
+            completedExercises.clear();
             currentExercise = 0;
             setStartBtn('Iniciar');
             displayExercise();
@@ -294,6 +314,7 @@ const PROGRAMS = {
             if (!isRunning) return;
             remainingMs = Math.max(0, endAt - Date.now());
             isRunning = false; clearInterval(timer); timer = null;
+            releaseWakeLock();
             PelvicPlayer.pause(animHost);
             setStartBtn('Continuar');
             document.getElementById('timerDisplay').classList.remove('is-active');
@@ -315,6 +336,7 @@ const PROGRAMS = {
                 return;
             }
             clearInterval(timer); timer = null; isRunning = false;
+            releaseWakeLock();
             PelvicPlayer.pause(animHost);
             setStartBtn('Iniciar');
             document.getElementById('timerDisplay').classList.remove('is-active');
@@ -322,6 +344,7 @@ const PROGRAMS = {
             exercises = PROGRAMS[name];
             currentExercise = 0;
             workoutCounted = false;
+            completedExercises.clear();
             document.getElementById('tabPelvic').setAttribute('aria-pressed', String(name === 'pelvico'));
             document.getElementById('tabDaily').setAttribute('aria-pressed', String(name === 'diaadia'));
             document.getElementById('breakReminder').hidden = name !== 'diaadia';
@@ -340,7 +363,7 @@ const PROGRAMS = {
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('doneOverlay').hidden) closeDone(); });
         /* Ao voltar (ex.: ecrã desbloqueado), recalcular já pelo relógio. */
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && isRunning) tickTimer();
+            if (!document.hidden && isRunning) { tickTimer(); acquireWakeLock(); }
         });
 
         /* Etiqueta de data no cabeçalho */
@@ -355,7 +378,7 @@ const PROGRAMS = {
            Num site estático não há execução fiável em segundo plano: o temporizador
            vive nesta página e só avisa enquanto ela estiver aberta. As notificações
            do navegador são opcionais e só com permissão do utilizador. */
-        const REMINDER_LIMITS = 'Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso — para isso seria necessária uma app instalada ou um serviço de notificações.';
+        const REMINDER_LIMITS = 'Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso. Para isso seria necessária uma app instalada ou um serviço de notificações.';
         let reminderTimer = null;
         function reminderMinutes() {
             const v = parseInt(document.getElementById('reminderMinutes').value, 10);
@@ -410,5 +433,11 @@ const PROGRAMS = {
             else setReminderStatus('', false);
         }
         initBreakReminder();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => { /* file:// ou contexto sem suporte */ });
+            });
+        }
 
         loadStats(); buildProgress(); displayExercise();
