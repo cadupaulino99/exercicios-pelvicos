@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#4CAF50">
+    <meta name="theme-color" content="#667eea">
     <title>Exercícios Pélvicos & Saúde</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -132,15 +132,18 @@
 
     <script src="animations/exercise-animations.js"></script>
     <script>
+        /* Duração ÷ repetições = ciclo de cada animação. Os valores abaixo
+           foram alinhados ao ritmo descrito nas instruções (ex.: respiração
+           4s+4s+6s = ciclo de 14s × 3 ciclos; Kegel rápido 1s+1s × 15). */
         const exercises = [
             { name: "Kegel Básico", duration: 100, reps: 10, instructions: "Contraia os músculos pélvicos (como se segurasse urina) por 5 segundos, depois relaxe por 5 segundos. Repita 10 vezes.", category: "Pélvica", anim: "kegel" },
-            { name: "Kegel Rápido", duration: 20, reps: 15, instructions: "Contraia e relaxe os músculos pélvicos rapidamente (1 segundo cada). Faça 15 repetições rápidas.", category: "Pélvica", anim: "kegelRapido" },
-            { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure 3 segundos. Desça devagar.", category: "Pélvica", anim: "ponte" },
-            { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha 30 segundos.", category: "Circulação", anim: "parede" },
+            { name: "Kegel Rápido", duration: 30, reps: 15, instructions: "Contraia e relaxe os músculos pélvicos rapidamente (1 segundo cada). Faça 15 repetições rápidas.", category: "Pélvica", anim: "kegelRapido" },
+            { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure um instante no topo. Desça devagar.", category: "Pélvica", anim: "ponte" },
+            { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha alguns segundos e suba ligeiramente antes de repetir.", category: "Circulação", anim: "parede" },
             { name: "Caminhada no Lugar", duration: 60, reps: 1, instructions: "Marche no lugar elevando os joelhos. Mantenha ritmo constante. Ótimo para pressão arterial.", category: "Cardio", anim: "marcha" },
-            { name: "Respiração Diafragmática", duration: 30, reps: 10, instructions: "Inspire profundamente pelo nariz (4s), segure (4s), expire pela boca (6s). Reduz estresse.", category: "Relaxamento", anim: "respiracao" },
-            { name: "Kegel com Ponte", duration: 50, reps: 10, instructions: "Faça ponte pélvica e contraia músculos pélvicos no topo. Segure 5 segundos.", category: "Pélvica", anim: "ponteKegel" },
-            { name: "Alongamento Pélvico", duration: 40, reps: 5, instructions: "Sente-se com pernas abertas. Incline-se para frente mantendo costas retas. Segure 20 segundos.", category: "Flexibilidade", anim: "alongamento" }
+            { name: "Respiração Diafragmática", duration: 42, reps: 3, instructions: "Inspire profundamente pelo nariz (4s), segure (4s), expire pela boca (6s). Repita 3 ciclos. Reduz estresse.", category: "Relaxamento", anim: "respiracao" },
+            { name: "Kegel com Ponte", duration: 50, reps: 10, instructions: "Faça ponte pélvica e contraia músculos pélvicos no topo. Segure 2 segundos com a pélvis contraída.", category: "Pélvica", anim: "ponteKegel" },
+            { name: "Alongamento Pélvico", duration: 40, reps: 5, instructions: "Sente-se com pernas abertas. Incline-se para frente mantendo costas retas. Segure alguns segundos e volte devagar.", category: "Flexibilidade", anim: "alongamento" }
         ];
 
         let currentExercise = 0, timer = null, timeLeft = 0, isRunning = false;
