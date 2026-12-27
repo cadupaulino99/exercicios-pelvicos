@@ -304,8 +304,8 @@
         <section class="exercise-card" aria-label="Exercício atual">
             <span class="exercise-index" id="exerciseIndex" aria-hidden="true">01</span>
             <div class="exercise-head">
-                <span class="exercise-category" id="exerciseCategory">Pélvica</span>
-                <h2 class="exercise-name" id="exerciseName">Kegel Básico</h2>
+                <span class="exercise-category" id="exerciseCategory">Mobilidade</span>
+                <h2 class="exercise-name" id="exerciseName">Mobilidade Pélvica</h2>
             </div>
 
             <div class="animation-container" id="animationContainer"></div>
@@ -313,7 +313,7 @@
             <div class="session-strip">
                 <div class="time-block">
                     <span class="micro-label">Tempo restante</span>
-                    <div class="timer-display" id="timerDisplay">01:40</div>
+                    <div class="timer-display" id="timerDisplay">01:20</div>
                 </div>
                 <div class="strip-divider" aria-hidden="true"></div>
                 <div class="phase-block" role="status" aria-live="polite">
@@ -322,7 +322,7 @@
                 </div>
             </div>
             <div class="time-progress" aria-hidden="true"><div class="time-progress-fill" id="timerProgressFill"></div></div>
-            <p class="anim-credits">Animações: LottieFiles (Lottie Simple License) — Yago Lucri, 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan · Flatreps (CC BY 4.0).</p>
+            <p class="anim-credits">Animações: LottieFiles (Lottie Simple License) — 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan · Flatreps (CC BY 4.0).</p>
 
             <div class="exercise-info">
                 <div class="info-item">
@@ -335,7 +335,7 @@
                     <span class="info-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
                     </span>
-                    <div><div class="info-value" id="durationValue">100s</div><div class="info-label">Duração</div></div>
+                    <div><div class="info-value" id="durationValue">80s</div><div class="info-label">Duração</div></div>
                 </div>
             </div>
 
@@ -345,7 +345,7 @@
                 </span>
                 <div>
                     <div class="instructions-title">Como fazer</div>
-                    <div class="instructions-text" id="instructionsText">Contraia os músculos pélvicos (como se segurasse urina) por 5 segundos, depois relaxe por 5 segundos. Repita 10 vezes.</div>
+                    <div class="instructions-text" id="instructionsText">Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.</div>
                 </div>
             </div>
 
@@ -405,8 +405,8 @@
     <script src="animations/lottie-player.js"></script>
     <script>
         const exercises = [
-            { name: "Kegel Básico", duration: 100, reps: 10, instructions: "Contraia os músculos pélvicos (como se segurasse urina) por 5 segundos, depois relaxe por 5 segundos. Repita 10 vezes.", category: "Pélvica", anim: "kegel" },
-            { name: "Kegel Rápido", duration: 30, reps: 15, instructions: "Contraia e relaxe os músculos pélvicos rapidamente (1 segundo cada). Faça 15 repetições rápidas.", category: "Pélvica", anim: "kegelRapido" },
+            { name: "Mobilidade Pélvica", duration: 80, reps: 10, instructions: "Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.", category: "Mobilidade", anim: "catcow" },
+            { name: "Prancha", duration: 30, reps: 3, instructions: "Apoie os antebraços e as pontas dos pés, mantendo o corpo em linha reta da cabeça aos calcanhares. Contraia abdómen, glúteos e pélvis e mantenha, respirando calmamente.", category: "Core", anim: "plank" },
             { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure um instante no topo. Desça devagar.", category: "Pélvica", anim: "ponte" },
             { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha alguns segundos e suba ligeiramente antes de repetir.", category: "Circulação", anim: "parede" },
             { name: "Caminhada no Lugar", duration: 60, reps: 1, instructions: "Marche no lugar elevando os joelhos. Mantenha ritmo constante. Ótimo para pressão arterial.", category: "Cardio", anim: "marcha" },

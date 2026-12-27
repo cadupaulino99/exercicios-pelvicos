@@ -13,8 +13,8 @@
   /* src = chave em PELVIC_LOTTIE; speed ajusta o ciclo natural da animação
      ao ciclo do exercício (duração/repetições); lens = mostra a lente pélvica. */
   var MAP = {
-    kegel:       { src: 'chair',       speed: 0.98, lens: true },
-    kegelRapido: { src: 'chair',       speed: 2.0,  lens: true },
+    catcow:      { src: 'catcow',      speed: 0.4,  zoom: 1.45, origin: '50% 60%' },
+    plank:       { src: 'plank',       speed: 0.39, zoom: 1.5,  origin: '50% 58%' },
     ponte:       { src: 'glutebridge', speed: 1.6,  lens: true, zoom: 1.5, origin: '50% 62%' },
     parede:      { src: 'wallsit',     speed: 0.81, zoom: 1.45 },
     marcha:      { src: 'highknees',   speed: 0.88 },
@@ -39,8 +39,8 @@
   /* [fimDaFase (fração do ciclo), rótulo, é fase de esforço]
      As frações definem quando cada fase do guia começa/termina. */
   var PHASES = {
-    kegel: [[0.5, 'CONTRAIA', true], [1, 'RELAXE', false]],
-    kegelRapido: [[0.5, 'CONTRAIA', true], [1, 'SOLTE', false]],
+    catcow: [[0.5, 'ARQUEIE AS COSTAS', false], [1, 'AFUNDE AS COSTAS', false]],
+    plank: [[1, 'MANTENHA A POSTURA', true]],
     ponte: [[0.24, 'SUBA', false], [0.56, 'SEGURE', true], [1, 'DESÇA', false]],
     parede: [[0.18, 'DESÇA', false], [0.86, 'SEGURE', true], [1, 'SUBA', false]],
     marcha: [[1, 'MARCHE NO RITMO', false]],

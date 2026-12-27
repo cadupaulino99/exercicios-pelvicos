@@ -22,7 +22,7 @@ públicos / GitHub Pages — desde que:
   por baixo do palco e neste ficheiro;
 - os ficheiros são fornecidos "as is", sem garantia de qualquer espécie.
 
-A animação `childspose` é distribuída sob **Creative Commons Attribution 4.0
+As animações `catcow`, `plank` e `childspose` são distribuídas sob **Creative Commons Attribution 4.0
 (CC BY 4.0)** — permite uso livre, incluindo comercial e a publicação dos
 ficheiros, com crédito visível (ver o ficheiro de licenças da Flatreps).
 
@@ -34,7 +34,8 @@ partir de `file://`.
 
 | Chave | Título | Autor | Página | Exercícios na app |
 |---|---|---|---|---|
-| `chair` | Exercise on a chair | Yago Lucri | <https://lottiefiles.com/free-animation/exercise-on-a-chair-jDgpJvZ16o> | Kegel Básico, Kegel Rápido |
+| `catcow` | Cat-Cow | Flatreps | <https://github.com/flatreps/flatreps> (ficheiro `lottie/woman/cat-cow.json`) | Mobilidade Pélvica |
+| `plank` | Plank | Flatreps | <https://github.com/flatreps/flatreps> (ficheiro `lottie/woman/plank.json`) | Prancha |
 | `glutebridge` | Glute Bridge | 1147 | <https://lottiefiles.com/free-animation/glute-bridge-slMOsir2ss> | Ponte Pélvica, Kegel com Ponte |
 | `wallsit` | Wall sitting | saagar shrestha | <https://lottiefiles.com/free-animation/wall-sitting-gvPf36Uttf> | Agachamento na Parede |
 | `highknees` | High Knees Workout | Bashir Ahmad | <https://lottiefiles.com/free-animation/high-knees-workout-Ym8kDozRNe> | Caminhada no Lugar |
