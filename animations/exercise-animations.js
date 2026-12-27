@@ -3,33 +3,31 @@
  * Sem CDN, sem Lottie, sem arquivo externo: funciona offline e em file://.
  * Cada cena devolve uma string <svg> no viewBox 300x220, com movimento
  * sincronizado ao ciclo real do exercício (duração / repetições).
+ *
+ * Personagem único em estilo ilustração fitness (como as animações de
+ * "jumping jack" de referência): de frente onde o exercício permite,
+ * camisola laranja, calções pretos, pele e cabelo com sombreado suave,
+ * membros cónicos com volume, ténis e sombra difusa no chão.
  */
 (function (global) {
   'use strict';
 
   var C = {
-    /* Tons de pele quentes e variados, cabelo escuro natural e roupa
-       separada por peças (camisola / calças / ténis), em vez do
-       "fato macaco" azul único das figuras anteriores. */
-    skin: '#a87448',
-    skinLight: '#bf8a5c',
-    skinDark: '#7d5433',
-    hair: '#21140d',
-    suit: '#6c63ce',
-    suitDark: '#4c5cc4',
-    shirt: '#0e9594',
-    shirtDark: '#0b7474',
-    coral: '#e86a4e',
-    pants: '#2e3a52',
-    pantsDark: '#222b3f',
-    shoe: '#f8fafc',
-    shoeAccent: '#e85d75',
-    wood: '#b08968',
+    skin: '#f0c297',
+    skinLight: '#f7d7b5',
+    skinDark: '#cf9666',
+    hair: '#65422c',
+    hairDark: '#4e3120',
+    tank: '#e8722a',
+    tankDark: '#c9541e',
+    shorts: '#232733',
+    shortsDark: '#171b24',
+    shoe: '#24262b',
     muscle: '#ff6b6b',
     muscleHot: '#e0384a',
     bone: '#e2e8ff',
     boneLine: '#a5b4fc',
-    mat: '#a5b4fc',
+    mat: '#8ea2f8',
     soft: '#b9c5f5',
     line: '#5b6bb5',
     gold: '#fbbf24',
@@ -60,7 +58,7 @@
     return s + ' repeatCount="indefinite"/>';
   }
 
-  /* <animate> genérico: opacity, r, stroke-dashoffset ... */
+  /* <animate> genérico: opacity, r, stroke-dashoffset, d ... */
   function aA(dur, attr, values, keyTimes, opts) {
     opts = opts || {};
     var s = '<animate attributeName="' + attr + '" values="' + values + '" dur="' + dur + '"';
@@ -80,90 +78,173 @@
   }
 
   function scene(id, title, body) {
-    /* Sala interior: parede clara, rodapé, chão de madeira com tábuas e
-       uma faixa de luz de janela. Dá contexto e escala às figuras sem
-       competir com o movimento (fica sempre por trás do corpo). */
-    var room =
-      '<rect x="0" y="0" width="300" height="178" fill="url(#' + id + '-wall)"/>' +
-      '<rect x="0" y="178" width="300" height="42" fill="url(#' + id + '-floor)"/>' +
-      '<path d="M0,178 H300" stroke="#000000" stroke-opacity="0.10" stroke-width="2"/>' +
-      '<path d="M0,192 H300 M0,206 H300" stroke="#7c5a36" stroke-opacity="0.20" stroke-width="1.2"/>' +
-      '<path d="M52,178 V192 M118,192 V206 M186,178 V192 M246,192 V206 M84,206 V220 M206,206 V220" ' +
-      'stroke="#7c5a36" stroke-opacity="0.16" stroke-width="1.2"/>' +
-      '<polygon points="208,0 300,0 272,178 182,178" fill="#ffffff" opacity="0.10"/>' +
-      '<rect x="214" y="16" width="62" height="56" rx="3" fill="#ffffff" opacity="0.28"/>' +
-      '<path d="M245,16 V72 M214,44 H276" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3"/>';
+    /* Fundo limpo de estúdio, como na animação de referência: cinzento
+       claro com um foco de luz suave; a sombra vem de cada figura. */
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet" role="img" ' +
       'aria-label="' + title + '" style="display:block;width:100%;height:100%;max-width:360px;margin:0 auto">' +
       '<title>' + title + '</title>' +
-      '<defs><radialGradient id="' + id + '-spot" cx="50%" cy="42%" r="62%">' +
-      '<stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>' +
+      '<defs><radialGradient id="' + id + '-spot" cx="50%" cy="40%" r="65%">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>' +
       '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>' +
       '</radialGradient>' +
-      '<linearGradient id="' + id + '-wall" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#f7f3ea"/><stop offset="1" stop-color="#e7dfcf"/></linearGradient>' +
-      '<linearGradient id="' + id + '-floor" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#caa77e"/><stop offset="1" stop-color="#a67c52"/></linearGradient>' +
-      '<linearGradient id="pelvic-suit" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#7d72e8"/><stop offset="1" stop-color="#5568d3"/></linearGradient>' +
-      '<linearGradient id="pelvic-shirt" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#17b3b1"/><stop offset="1" stop-color="#0b7474"/></linearGradient>' +
-      '<linearGradient id="pelvic-coral" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#f4836a"/><stop offset="1" stop-color="#d95a41"/></linearGradient>' +
-      '<linearGradient id="pelvic-pants" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#3d4b68"/><stop offset="1" stop-color="#232d42"/></linearGradient>' +
+      '<linearGradient id="pelvic-tank" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#f07d3c"/><stop offset="1" stop-color="#db5f21"/></linearGradient>' +
+      '<linearGradient id="pelvic-shorts" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#2e3444"/><stop offset="1" stop-color="#191d27"/></linearGradient>' +
+      '<linearGradient id="pelvic-skin" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#f8dcba"/><stop offset="1" stop-color="#eec08e"/></linearGradient>' +
       '<linearGradient id="pelvic-mat" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#b7c2fb"/><stop offset="1" stop-color="#8d9bf0"/></linearGradient>' +
-      '<filter id="pelvic-soft" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="2.4"/></filter>' +
+      '<stop offset="0" stop-color="#a9b8fb"/><stop offset="1" stop-color="#8496f2"/></linearGradient>' +
+      '<filter id="pelvic-soft" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
       '</defs>' +
-      room +
-      '<ellipse cx="150" cy="108" rx="140" ry="102" fill="url(#' + id + '-spot)"/>' +
+      '<rect x="0" y="0" width="300" height="220" fill="#f4f4f1"/>' +
+      '<ellipse cx="150" cy="104" rx="142" ry="100" fill="url(#' + id + '-spot)"/>' +
       body + '</svg>';
-  }
-
-  function floor(y) {
-    return '<path d="M26,' + (y || 199) + ' H274" stroke="#ffffff" stroke-opacity="0.35' +
-      '" stroke-width="2" stroke-linecap="round"/>';
   }
 
   function shadow(cx, cy, rx) {
     return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx +
-      '" ry="7" fill="#3a2a18" opacity="0.28" filter="url(#pelvic-soft)"/>';
+      '" ry="6" fill="#000000" opacity="0.16" filter="url(#pelvic-soft)"/>';
+  }
+
+  /* segmento cónico entre dois pontos (membro com volume): polígono com
+     as larguras w1→w2 e um brilho longitudinal para dar hebra de luz */
+  function seg(x1, y1, x2, y2, w1, w2, color) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var px = -dy / len, py = dx / len;
+    var pts = (x1 + px * w1 / 2) + ',' + (y1 + py * w1 / 2) + ' ' +
+      (x2 + px * w2 / 2) + ',' + (y2 + py * w2 / 2) + ' ' +
+      (x2 - px * w2 / 2) + ',' + (y2 - py * w2 / 2) + ' ' +
+      (x1 - px * w1 / 2) + ',' + (y1 - py * w1 / 2);
+    return '<path d="M' + pts + ' Z" fill="' + color + '" stroke="' + color +
+      '" stroke-width="1" stroke-linejoin="round"/>' +
+      '<path d="M' + (x1 - px * w1 * 0.16) + ',' + (y1 - py * w1 * 0.16) + ' L' +
+      (x2 - px * w2 * 0.16) + ',' + (y2 - py * w2 * 0.16) +
+      '" stroke="#ffffff" stroke-opacity="0.20" stroke-width="' + (Math.min(w1, w2) * 0.30) +
+      '" stroke-linecap="round" fill="none"/>';
   }
 
   function limb(d, w, color) {
-    return '<path d="' + d + '" fill="none" stroke="' + (color || C.suit) +
-      '" stroke-width="' + (w || 15) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    return '<path d="' + d + '" fill="none" stroke="' + (color || C.skin) +
+      '" stroke-width="' + (w || 13) + '" stroke-linecap="round" stroke-linejoin="round"/>';
   }
 
-  /* articulação / mão: círculos que escondem as junções dos segmentos
-     dos membros e dão volume corporal em vez de linhas soltas */
   function joint(x, y, r, color) {
-    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (color || C.pants) + '"/>';
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (color || C.skin) + '"/>';
   }
 
   function hand(x, y, r) {
-    return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (r || 6) + '" ry="' + ((r || 6) * 0.82) +
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (r || 6.5) + '" ry="' + ((r || 6.5) * 0.8) +
       '" fill="' + C.skinLight + '"/>';
   }
 
-  /* ténis de perfil virado para dir (-1 = para a esquerda), com sola e
-     faixa lateral; a origem é o tornozelo */
+  /* ténis de frente (biqueira para o observador): cúpula alta e sola */
+  function shoeFront(cx, cy, w) {
+    var h = w * 0.62;
+    return '<path d="M' + (cx - w / 2) + ',' + (cy - h * 0.08) +
+      ' Q' + (cx - w / 2) + ',' + (cy - h * 0.52) + ' ' + cx + ',' + (cy - h * 0.54) +
+      ' Q' + (cx + w / 2) + ',' + (cy - h * 0.52) + ' ' + (cx + w / 2) + ',' + (cy - h * 0.08) +
+      ' L' + (cx + w * 0.46) + ',' + (cy + h * 0.30) + ' Q' + cx + ',' + (cy + h * 0.48) + ' ' +
+      (cx - w * 0.46) + ',' + (cy + h * 0.30) + ' Z" fill="' + C.shoe + '"/>' +
+      '<path d="M' + (cx - w / 2) + ',' + (cy + h * 0.14) + ' L' + (cx + w / 2) + ',' + (cy + h * 0.14) +
+      ' L' + (cx + w * 0.46) + ',' + (cy + h * 0.38) + ' Q' + cx + ',' + (cy + h * 0.52) + ' ' +
+      (cx - w * 0.46) + ',' + (cy + h * 0.38) + ' Z" fill="#f8fafc"/>' +
+      '<path d="M' + (cx - w * 0.20) + ',' + (cy - h * 0.30) + ' H' + (cx + w * 0.20) +
+      ' M' + (cx - w * 0.24) + ',' + (cy - h * 0.14) + ' H' + (cx + w * 0.24) +
+      '" stroke="#9aa3ad" stroke-width="1.3"/>';
+  }
+
+  /* ténis de perfil, origem no tornozelo; dir=-1 vira para a esquerda */
   function sneaker(x, y, dir) {
     var d = dir === -1 ? -1 : 1;
     return '<g transform="translate(' + x + ',' + y + ') scale(' + d + ',1)">' +
-      '<path d="M-7,-3 L5,-3 Q14,-2 18,3 L18,6 L-8,6 Q-9,-1 -7,-3 Z" fill="' + C.shoe +
-      '" stroke="#cbd5e1" stroke-width="1"/>' +
-      '<path d="M-8,4 L18,4 L18,6.5 L-8,6.5 Z" fill="' + C.shoeAccent + '"/>' +
-      '<path d="M2,-2 L9,2 M6,-2.5 L12,1.5" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M-7,-3 L5,-3 Q14,-2 18,3 L18,6 L-8,6 Q-9,-1 -7,-3 Z" fill="' + C.shoe + '"/>' +
+      '<path d="M-8,4 L18,4 L18,6.5 L-8,6.5 Z" fill="#f8fafc"/>' +
+      '<path d="M2,-2 L9,2 M6,-2.5 L12,1.5" stroke="#9aa3ad" stroke-width="1.4" stroke-linecap="round"/>' +
       '</g>';
   }
 
-  /* coque de cabelo preso, desenhado por cima de head() */
-  function bun(x, y, r) {
-    return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 6.5) + '" fill="' + C.hair +
-      '"/><circle cx="' + (x - 1.8) + '" cy="' + (y - 2) + '" r="' + ((r || 6.5) * 0.32) +
-      '" fill="#4a3222"/>';
+  /* cabeça de frente: cabelo curto, orelhas, olhos abertos ou serenos */
+  function headFront(cx, cy, r, calm) {
+    var s = '<circle cx="' + (cx - r * 0.92) + '" cy="' + (cy + r * 0.12) + '" r="' + (r * 0.19) + '" fill="' + C.skin + '"/>' +
+      '<circle cx="' + (cx + r * 0.92) + '" cy="' + (cy + r * 0.12) + '" r="' + (r * 0.19) + '" fill="' + C.skin + '"/>' +
+      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (r * 0.94) + '" ry="' + (r * 1.08) + '" fill="url(#pelvic-skin)"/>' +
+      '<path d="M' + (cx - r * 0.94) + ',' + (cy - r * 0.30) +
+      ' Q' + (cx - r * 1.0) + ',' + (cy - r * 1.14) + ' ' + cx + ',' + (cy - r * 1.1) +
+      ' Q' + (cx + r * 1.0) + ',' + (cy - r * 1.14) + ' ' + (cx + r * 0.94) + ',' + (cy - r * 0.30) +
+      ' Q' + (cx + r * 0.42) + ',' + (cy - r * 0.58) + ' ' + cx + ',' + (cy - r * 0.50) +
+      ' Q' + (cx - r * 0.42) + ',' + (cy - r * 0.58) + ' ' + (cx - r * 0.94) + ',' + (cy - r * 0.30) + ' Z" fill="' + C.hair + '"/>';
+    if (calm) {
+      s += '<path d="M' + (cx - r * 0.56) + ',' + (cy + r * 0.06) + ' q' + (r * 0.2) + ',' + (r * 0.15) + ' ' + (r * 0.4) + ',0" fill="none" stroke="' + C.hairDark + '" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M' + (cx + r * 0.16) + ',' + (cy + r * 0.06) + ' q' + (r * 0.2) + ',' + (r * 0.15) + ' ' + (r * 0.4) + ',0" fill="none" stroke="' + C.hairDark + '" stroke-width="1.6" stroke-linecap="round"/>';
+    } else {
+      s += '<circle cx="' + (cx - r * 0.36) + '" cy="' + (cy + r * 0.04) + '" r="' + (r * 0.11) + '" fill="' + C.hairDark + '"/>' +
+        '<circle cx="' + (cx + r * 0.36) + '" cy="' + (cy + r * 0.04) + '" r="' + (r * 0.11) + '" fill="' + C.hairDark + '"/>';
+    }
+    s += '<path d="M' + (cx - r * 0.56) + ',' + (cy - r * 0.24) + ' q' + (r * 0.2) + ',' + (-r * 0.1) + ' ' + (r * 0.4) + ',0" fill="none" stroke="' + C.hair + '" stroke-opacity="0.7" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M' + (cx + r * 0.16) + ',' + (cy - r * 0.24) + ' q' + (r * 0.2) + ',' + (-r * 0.1) + ' ' + (r * 0.4) + ',0" fill="none" stroke="' + C.hair + '" stroke-opacity="0.7" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M' + cx + ',' + (cy + r * 0.16) + ' q' + (r * 0.1) + ',' + (r * 0.18) + ' ' + (-r * 0.12) + ',' + (r * 0.24) + '" fill="none" stroke="' + C.skinDark + '" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<path d="M' + (cx - r * 0.22) + ',' + (cy + r * 0.54) + ' q' + (r * 0.22) + ',' + (r * 0.16) + ' ' + (r * 0.44) + ',0" fill="none" stroke="#b06a44" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<ellipse cx="' + (cx - r * 0.55) + '" cy="' + (cy + r * 0.34) + '" rx="' + (r * 0.2) + '" ry="' + (r * 0.12) + '" fill="#f2987d" opacity="0.32"/>' +
+      '<ellipse cx="' + (cx + r * 0.55) + '" cy="' + (cy + r * 0.34) + '" rx="' + (r * 0.2) + '" ry="' + (r * 0.12) + '" fill="#f2987d" opacity="0.32"/>';
+    return s;
+  }
+
+  /* cabeça de perfil (dir=1: olhar para a direita) */
+  function headSide(cx, cy, r, dir) {
+    var f = dir === -1 ? -1 : 1;
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (r * 0.96) + '" ry="' + (r * 1.06) + '" fill="url(#pelvic-skin)"/>' +
+      '<path d="M' + (cx + f * r * 0.8) + ',' + (cy - r * 0.06) + ' L' + (cx + f * r * 1.14) + ',' + (cy + r * 0.3) +
+      ' Q' + (cx + f * r * 0.84) + ',' + (cy + r * 0.44) + ' ' + (cx + f * r * 0.76) + ',' + (cy + r * 0.3) + ' Z" fill="' + C.skin + '"/>' +
+      '<path d="M' + (cx - f * r * 0.92) + ',' + (cy + r * 0.4) +
+      ' Q' + (cx - f * r * 1.04) + ',' + (cy - r * 0.72) + ' ' + cx + ',' + (cy - r * 1.12) +
+      ' Q' + (cx + f * r * 0.98) + ',' + (cy - r * 0.96) + ' ' + (cx + f * r * 0.8) + ',' + (cy - r * 0.3) +
+      ' Q' + (cx + f * r * 0.3) + ',' + (cy - r * 0.66) + ' ' + (cx - f * r * 0.18) + ',' + (cy - r * 0.58) +
+      ' Q' + (cx - f * r * 0.78) + ',' + (cy - r * 0.52) + ' ' + (cx - f * r * 0.92) + ',' + (cy + r * 0.4) + ' Z" fill="' + C.hair + '"/>' +
+      '<circle cx="' + (cx - f * r * 0.2) + '" cy="' + (cy + r * 0.1) + '" r="' + (r * 0.22) + '" fill="' + C.skin + '" stroke="' + C.skinDark + '" stroke-width="1"/>' +
+      '<circle cx="' + (cx + f * r * 0.5) + '" cy="' + (cy - r * 0.02) + '" r="' + (r * 0.11) + '" fill="' + C.hairDark + '"/>' +
+      '<path d="M' + (cx + f * r * 0.34) + ',' + (cy - r * 0.26) + ' q' + (f * r * 0.2) + ',' + (-r * 0.08) + ' ' + (f * r * 0.34) + ',0" fill="none" stroke="' + C.hair + '" stroke-opacity="0.7" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<path d="M' + (cx + f * r * 0.6) + ',' + (cy + r * 0.52) + ' q' + (f * r * 0.12) + ',' + (r * 0.08) + ' ' + (f * r * 0.2) + ',0" fill="none" stroke="#b06a44" stroke-width="1.4" stroke-linecap="round"/>';
+  }
+
+  /* camisola de alças de frente, com debrum branco como na referência */
+  function tankFront(cx, top, w, h) {
+    return '<path d="M' + (cx - w * 0.27) + ',' + (top + 1) +
+      ' L' + (cx - w * 0.44) + ',' + (top + 3) +
+      ' Q' + (cx - w * 0.5) + ',' + (top + 5) + ' ' + (cx - w * 0.47) + ',' + (top + 10) +
+      ' Q' + (cx - w * 0.31) + ',' + (top + h * 0.3) + ' ' + (cx - w * 0.34) + ',' + (top + h * 0.42) +
+      ' L' + (cx - w * 0.36) + ',' + (top + h) +
+      ' Q' + cx + ',' + (top + h + 5) + ' ' + (cx + w * 0.36) + ',' + (top + h) +
+      ' L' + (cx + w * 0.34) + ',' + (top + h * 0.42) +
+      ' Q' + (cx + w * 0.31) + ',' + (top + h * 0.3) + ' ' + (cx + w * 0.47) + ',' + (top + 10) +
+      ' Q' + (cx + w * 0.5) + ',' + (top + 5) + ' ' + (cx + w * 0.44) + ',' + (top + 3) +
+      ' L' + (cx + w * 0.27) + ',' + (top + 1) +
+      ' Q' + cx + ',' + (top + h * 0.16) + ' ' + (cx - w * 0.27) + ',' + (top + 1) + ' Z" fill="url(#pelvic-tank)"/>' +
+      '<path d="M' + (cx - w * 0.27) + ',' + (top + 1) + ' Q' + cx + ',' + (top + h * 0.16) + ' ' + (cx + w * 0.27) + ',' + (top + 1) + '" fill="none" stroke="#ffffff" stroke-width="2.2"/>' +
+      '<path d="M' + (cx - w * 0.47) + ',' + (top + 10) + ' Q' + (cx - w * 0.31) + ',' + (top + h * 0.3) + ' ' + (cx - w * 0.34) + ',' + (top + h * 0.42) + '" fill="none" stroke="#ffffff" stroke-width="2"/>' +
+      '<path d="M' + (cx + w * 0.47) + ',' + (top + 10) + ' Q' + (cx + w * 0.31) + ',' + (top + h * 0.3) + ' ' + (cx + w * 0.34) + ',' + (top + h * 0.42) + '" fill="none" stroke="#ffffff" stroke-width="2"/>' +
+      '<path d="M' + (cx - w * 0.3) + ',' + (top + h * 0.44) + ' Q' + cx + ',' + (top + h * 0.52) + ' ' + (cx + w * 0.3) + ',' + (top + h * 0.44) + '" fill="none" stroke="#000000" stroke-opacity="0.14" stroke-width="1.5"/>' +
+      '<path d="M' + (cx + w * 0.32) + ',' + (top + 12) + ' L' + (cx + w * 0.24) + ',' + (top + h - 7) + '" stroke="#000000" stroke-opacity="0.10" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M' + (cx - w * 0.34) + ',' + (top + 12) + ' L' + (cx - w * 0.26) + ',' + (top + h - 7) + '" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round"/>';
+  }
+
+  /* trapézios: pele do pescoço até aos ombros, por baixo das alças */
+  function traps(cx, y1, y2, half) {
+    return seg(cx - 7, y1, cx - half, y2, 9, 11, C.skin) +
+      seg(cx + 7, y1, cx + half, y2, 9, 11, C.skin);
+  }
+
+  /* calções pretos de frente, com cintura, cordão e bainhas */
+  function shortsFront(cx, top, w, h) {
+    return '<path d="M' + (cx - w / 2) + ',' + top + ' L' + (cx + w / 2) + ',' + top +
+      ' L' + (cx + w / 2) + ',' + (top + h * 0.72) + ' L' + (cx + w * 0.17) + ',' + (top + h) +
+      ' L' + cx + ',' + (top + h * 0.8) + ' L' + (cx - w * 0.17) + ',' + (top + h) +
+      ' L' + (cx - w / 2) + ',' + (top + h * 0.72) + ' Z" fill="url(#pelvic-shorts)"/>' +
+      '<rect x="' + (cx - w / 2) + '" y="' + top + '" width="' + w + '" height="6" fill="#141822"/>' +
+      '<path d="M' + (cx - 3) + ',' + (top + 5) + ' l-2,8 M' + (cx + 3) + ',' + (top + 5) + ' l2,8" stroke="#e5e7eb" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M' + (cx - w / 2 + 2) + ',' + (top + h * 0.66) + ' L' + (cx - w * 0.19) + ',' + (top + h * 0.94) +
+      ' M' + (cx + w / 2 - 2) + ',' + (top + h * 0.66) + ' L' + (cx + w * 0.19) + ',' + (top + h * 0.94) +
+      '" stroke="#454e63" stroke-width="2.5"/>';
   }
 
   /* rótulo de fase: só aparece na janela do ciclo informada */
@@ -186,28 +267,8 @@
     }, text);
   }
 
-  function head(x, y, r, facing) {
-    var s = '<circle cx="' + (x - r) + '" cy="' + y + '" r="' + (r * 0.22) + '" fill="' + C.skin + '"/>' +
-      '<circle cx="' + (x + r) + '" cy="' + y + '" r="' + (r * 0.22) + '" fill="' + C.skin + '"/>' +
-      '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + C.skin + '"/>' +
-      '<path d="M' + (x - r) + ',' + (y - r * 0.15) + ' a' + r + ',' + (r * 1.02) + ' 0 0 1 ' + (2 * r) + ',0 z" fill="' + C.hair + '"/>';
-    if (facing === 'front') {
-      /* olhos fechados serenos + boca suave (respiração / alongamento) */
-      return s +
-        '<path d="M' + (x - r * 0.55) + ',' + (y + r * 0.08) + ' q' + (r * 0.22) + ',' + (r * 0.16) + ' ' + (r * 0.44) + ',0" fill="none" stroke="' + C.hair + '" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<path d="M' + (x + r * 0.12) + ',' + (y + r * 0.08) + ' q' + (r * 0.22) + ',' + (r * 0.16) + ' ' + (r * 0.44) + ',0" fill="none" stroke="' + C.hair + '" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<path d="M' + (x - r * 0.28) + ',' + (y + r * 0.52) + ' q' + (r * 0.28) + ',' + (r * 0.2) + ' ' + (r * 0.56) + ',0" fill="none" stroke="' + C.skinDark + '" stroke-width="1.6" stroke-linecap="round"/>';
-    }
-    var f = facing === 'left' ? -1 : 1;
-    return s +
-      '<circle cx="' + (x - f * (r - 4)) + '" cy="' + (y - 3) + '" r="7.5" fill="' + C.hair + '"/>' +
-      '<circle cx="' + (x - f * 2) + '" cy="' + (y + 1) + '" r="' + (r * 0.24) + '" fill="' + C.skinDark + '"/>' +
-      '<circle cx="' + (x + f * (r - 6)) + '" cy="' + (y + 1) + '" r="1.9" fill="' + C.hair + '"/>' +
-      '<path d="M' + (x + f * (r - 7)) + ',' + (y - r * 0.28) + ' q' + (f * 3) + ',1 0,4" fill="none" stroke="' + C.hair + '" stroke-width="1.5" stroke-linecap="round"/>';
-  }
-
   /* ------------------------------------------- lente do assoalho pélvico
-     Geometria em torno da origem; posicionada pelo wrapper de quem chama.   */
+     Ampliação didáctica: bexiga, ossos e a rede muscular que contrai.   */
   function pelvisLens(clipId, o) {
     o = o || {};
     var dur = o.dur || '6s';
@@ -218,19 +279,18 @@
     var arrowOp = o.cueUpOp || '0;1;1;0;0';
 
     var fibers =
-      '<path d="M-26,0 Q0,25 26,0" fill="none" stroke="' + C.muscle + '" stroke-width="7" stroke-linecap="round"/>' +
-      '<path d="M-21,0 Q0,19 21,0" fill="none" stroke="' + C.muscleHot + '" stroke-width="4" stroke-linecap="round" opacity="0.55"/>' +
-      '<path d="M-26,0 Q0,13 26,0" fill="none" stroke="' + C.muscle + '" stroke-width="3" stroke-linecap="round" opacity="0.4"/>';
+      '<path d="M-26,2 Q0,24 26,2" fill="none" stroke="' + C.muscleHot + '" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M-21,2 Q0,19 21,2" fill="none" stroke="' + C.muscle + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M-26,2 Q0,12 26,2" fill="none" stroke="#ff8f8f" stroke-width="3" stroke-linecap="round" opacity="0.8"/>';
 
     return '<g>' +
       '<clipPath id="' + clipId + '"><circle r="46"/></clipPath>' +
-      '<circle r="48" fill="#ffffff" stroke="' + C.suit + '" stroke-width="3"/>' +
+      '<circle r="48" fill="#ffffff" stroke="#8ea2f8" stroke-width="3"/>' +
       '<g clip-path="url(#' + clipId + ')">' +
-      '<ellipse cx="-4" cy="-25" rx="15" ry="11" fill="' + C.goldSoft + '" stroke="' + C.gold + '" stroke-width="2"/>' +
-      '<path d="M-4,-14 L-4,-1" fill="none" stroke="' + C.gold + '" stroke-width="4" stroke-linecap="round"/>' +
-      '<rect x="-37" y="-15" width="14" height="23" rx="7" fill="' + C.bone + '" stroke="' + C.boneLine + '" stroke-width="2"/>' +
-      '<path d="M28,-17 q12,16 -2,31" fill="none" stroke="' + C.boneLine + '" stroke-width="9" stroke-linecap="round"/>' +
-      /* suspensão vertical sobre a linha de fixação = elevação da musculatura */
+      '<path d="M0,-34 C10,-26 14,-16 12,-6 Q0,0 -12,-6 C-14,-16 -10,-26 0,-34 Z" fill="#f6d186" stroke="#e3aa54" stroke-width="1.5"/>' +
+      '<path d="M0,-4 L0,6" stroke="#e3aa54" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M-30,-28 Q-38,0 -28,24" fill="none" stroke="' + C.boneLine + '" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M25,-16 Q35,0 27,18" fill="none" stroke="' + C.boneLine + '" stroke-width="8" stroke-linecap="round"/>' +
       '<g transform="translate(0,4)"><g>' + aT(dur, 'translate', move, kt) +
       '<g>' + aT(dur, 'scale', scale, kt) + fibers + '</g>' +
       '</g></g>' +
@@ -244,7 +304,7 @@
       '</g>';
   }
 
-  /* ------------------------------------------------ cena 1/2 — Kegel */
+  /* ------------------------------------------------ cena 1/2 — Kegel (sentado, de frente) */
 
   function sceneKegel(o) {
     o = o || {};
@@ -255,40 +315,49 @@
     var move = fast ? '0 0;0 -5;0 -5;0 0;0 0' : '0 0;0 0;0 -6;0 -6;0 0;0 0';
     var tightKt = fast ? '0;0.2;0.46;0.56;1' : '0;0.16;0.44;0.54;1';
     var looseKt = fast ? '0;0.56;0.72;0.96;1' : '0;0.54;0.7;0.96;1';
+    var hiOp = fast ? '0.15;0.8;0.8;0.2;0.15' : '0.15;0.15;0.8;0.8;0.2;0.15';
 
-    /* Perfil sentado num banco de madeira com encosto: camisola de manga
-       curta, antebraço e mão apoiados na coxa, calça, meia e ténis. */
     var person =
-      shadow(116, 201, 74) +
-      '<rect x="57" y="60" width="11" height="70" rx="5" fill="' + C.wood + '" stroke="#85613f" stroke-width="1"/>' +
-      '<rect x="57" y="68" width="34" height="9" rx="4" fill="' + C.wood + '" stroke="#85613f" stroke-width="1"/>' +
-      '<rect x="62" y="138" width="9" height="61" rx="3" fill="' + C.wood + '"/>' +
-      '<rect x="137" y="138" width="9" height="61" rx="3" fill="' + C.wood + '"/>' +
-      '<rect x="64" y="168" width="80" height="6" rx="3" fill="' + C.wood + '"/>' +
-      '<rect x="54" y="126" width="100" height="12" rx="6" fill="' + C.wood + '" stroke="#85613f" stroke-width="1"/>' +
-      '<rect x="82" y="52" width="13" height="20" rx="5" fill="' + C.skin + '"/>' +
-      '<rect x="136" y="120" width="16" height="62" rx="8" fill="' + C.skin + '"/>' +
-      '<rect x="136" y="176" width="16" height="10" fill="#f8fafc"/>' +
-      sneaker(144, 193, 1) +
-      '<rect x="82" y="108" width="64" height="20" rx="9" fill="url(#pelvic-pants)"/>' +
-      '<path d="M88,118 H140" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>' +
-      joint(146, 118, 9.5, C.pants) +
-      '<rect x="73" y="64" width="33" height="56" rx="14" fill="url(#pelvic-shirt)"/>' +
-      '<rect x="73" y="64" width="11" height="56" rx="5" fill="#ffffff" opacity="0.13"/>' +
-      limb('M88,78 L96,100', 16, C.shirtDark) +
-      limb('M96,100 L112,112', 12, C.skin) +
-      joint(96, 100, 6, C.skin) +
-      hand(114, 114, 6.5) +
-      '<path d="M77,42 Q63,60 67,86" fill="none" stroke="' + C.hair + '" stroke-width="7" stroke-linecap="round"/>' +
-      head(88, 48, 16, 'right') +
-      bun(75, 34, 6.5);
+      shadow(112, 203, 82) +
+      /* banco com encosto, atrás da figura */
+      '<rect x="72" y="50" width="80" height="74" rx="12" fill="#d7dce2" stroke="#a7b0bb" stroke-width="1.5"/>' +
+      '<path d="M78,72 H146 M78,94 H146" stroke="#b7bfc9" stroke-width="3"/>' +
+      '<rect x="70" y="146" width="9" height="54" rx="3" fill="#9aa5b1"/>' +
+      '<rect x="145" y="146" width="9" height="54" rx="3" fill="#9aa5b1"/>' +
+      '<rect x="72" y="178" width="80" height="6" rx="3" fill="#9aa5b1"/>' +
+      '<rect x="64" y="134" width="96" height="11" rx="5" fill="#c3cad2" stroke="#9aa5b1" stroke-width="1"/>' +
+      /* pernas sentadas: canelas e ténis de frente */
+      seg(92, 154, 90, 192, 15, 11, C.skin) +
+      seg(132, 154, 134, 192, 15, 11, C.skin) +
+      shoeFront(90, 197, 26) +
+      shoeFront(134, 197, 26) +
+      seg(100, 130, 92, 154, 24, 20, C.skin) +
+      seg(124, 130, 132, 154, 24, 20, C.skin) +
+      shortsFront(112, 112, 64, 42) +
+      /* brilho na pélvis durante a contração */
+      '<ellipse cx="112" cy="138" rx="17" ry="9" fill="' + C.muscleHot + '" opacity="0.15">' +
+      aA(dur, 'opacity', hiOp, kt) + '</ellipse>' +
+      /* tronco e cabeça */
+      seg(112, 60, 112, 74, 13, 12, C.skin) +
+      traps(112, 64, 78, 26) +
+      tankFront(112, 68, 58, 52) +
+      /* braços com mãos apoiadas nos joelhos */
+      seg(86, 78, 72, 110, 14, 11, C.skin) +
+      seg(72, 110, 88, 146, 11, 9, C.skin) +
+      joint(72, 110, 5.5, C.skin) +
+      hand(89, 148, 7) +
+      seg(138, 78, 152, 110, 14, 11, C.skin) +
+      seg(152, 110, 136, 146, 11, 9, C.skin) +
+      joint(152, 110, 5.5, C.skin) +
+      hand(135, 148, 7) +
+      headFront(112, 50, 15, false);
 
-    var leader = '<path d="M104,118 L166,96" fill="none" stroke="' + C.boneLine +
+    var leader = '<path d="M128,126 L168,96" fill="none" stroke="' + C.boneLine +
       '" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round">' +
       aA('14s', 'stroke-dashoffset', '0;-44', null, { mode: 'linear' }) + '</path>';
 
     return scene('keg', o.title || 'Pessoa sentada contraindo o assoalho pélvico',
-      floor() + person + leader +
+      person + leader +
       '<g transform="translate(212,80)">' +
       pelvisLens('keg-clip', { dur: dur, keyTimes: kt, scale: scale, move: move }) + '</g>' +
       micro('assoalho pélvico', 212, 144, { size: 10, opacity: 0.75 }) +
@@ -297,40 +366,44 @@
     );
   }
 
-  /* ------------------------------------------ cena 3/7 — ponte pélvica
+  /* ------------------------------------------ cena 3/7 — ponte pélvica (de perfil)
      Pose desenhada = quadril apoiado. Subir: torso rotate(-19), coxa rotate(+32). */
 
   function bridgeBody(dur, kt, torsoVals, thighVals, gluteR, ringOp) {
     return (
-      /* coxa+pélvis: pivô no joelho, tíbia e pé ficam fixos no colchonete */
+      /* coxa: pivô no joelho; a parte junto ao quadril fica sob os calções */
       '<g transform="translate(212,150)"><g>' + aT(dur, 'rotate', thighVals, kt) +
-      limb('M0,0 L-44,18', 20, C.pants) +
-      joint(0, 0, 10, C.pants) +
-      joint(-44, 18, 10.5, C.pantsDark) +
+      seg(0, 0, -44, 18, 20, 17, C.skin) +
+      seg(-20, 8, -44, 18, 22, 19, C.shortsDark) +
+      joint(0, 0, 9.5, C.skinLight) +
+      joint(-44, 18, 10, C.shorts) +
       '</g></g>' +
-      limb('M212,150 L219,174', 16, C.pants) +
-      limb('M216,163 L219,174', 13, C.skin) +
+      /* canela e pé fixos no colchonete */
+      seg(212, 150, 219, 174, 15, 11, C.skin) +
+      joint(212, 150, 9, C.skin) +
       sneaker(219, 176, 1) +
-      /* tronco: pivô no ombro, que continua apoiado */
+      /* tronco de camisola: pivô no ombro, que continua apoiado */
       '<g transform="translate(88,168)"><g>' + aT(dur, 'rotate', torsoVals, kt) +
-      '<rect x="-4" y="-10" width="84" height="20" rx="10" fill="url(#pelvic-shirt)"/>' +
-      '<rect x="-4" y="-10" width="84" height="7" rx="3" fill="#ffffff" opacity="0.16"/>' +
-      '<circle cx="72" cy="4" r="12.5" fill="' + C.pants + '"/>' +
-      '<circle cx="70" cy="3" r="10" fill="' + C.muscle + '" opacity="0.45">' +
+      '<path d="M-8,-10 L74,-12 Q84,-11 83,-1 L80,9 Q79,15 70,14 L-6,12 Q-14,10 -13,0 Z" fill="url(#pelvic-tank)"/>' +
+      '<path d="M-4,-9 Q4,0 -4,10" fill="none" stroke="#ffffff" stroke-width="2.4"/>' +
+      '<circle cx="72" cy="4" r="13" fill="' + C.shorts + '"/>' +
+      '<circle cx="70" cy="3" r="10" fill="' + C.muscle + '" opacity="0.4">' +
       aA(dur, 'r', gluteR, kt) + '</circle>' +
       '<circle cx="72" cy="4" r="18" fill="none" stroke="' + C.muscle + '" stroke-width="3" opacity="0">' +
       aA(dur, 'opacity', ringOp, kt) + '</circle>' +
       '</g></g>' +
-      '<circle cx="88" cy="168" r="11" fill="' + C.shirtDark + '"/>' +
-      '<rect x="68" y="159" width="18" height="13" rx="6" fill="' + C.skin + '"/>' +
-      '<ellipse cx="57" cy="171" rx="17" ry="9" fill="' + C.hair + '"/>' +
-      '<circle cx="62" cy="166" r="14" fill="' + C.skin + '"/>' +
+      /* ombro e braço apoiados no colchonete (parados) */
+      joint(88, 168, 9.5, C.skin) +
+      seg(84, 170, 100, 179, 12, 10, C.skin) +
+      seg(100, 179, 118, 183, 10, 8, C.skin) +
+      hand(120, 183, 6) +
+      /* cabeça deitada: cabelo espalhado no colchonete, rosto para cima */
+      seg(76, 168, 88, 168, 12, 11, C.skin) +
+      '<ellipse cx="53" cy="172" rx="16" ry="8" fill="' + C.hair + '"/>' +
+      '<circle cx="62" cy="166" r="14" fill="url(#pelvic-skin)"/>' +
       '<path d="M48,166 a14,14 0 0 1 28,0 z" fill="' + C.hair + '"/>' +
-      '<circle cx="68" cy="163" r="1.8" fill="' + C.hair + '"/>' +
-      '<circle cx="57" cy="169" r="3" fill="' + C.skinDark + '"/>' +
-      limb('M84,170 L96,178', 13, C.shirtDark) +
-      limb('M96,178 L114,182', 11, C.skin) +
-      hand(116, 182, 5.5)
+      '<path d="M64,162 q3,2 6,0" fill="none" stroke="' + C.hairDark + '" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<circle cx="57" cy="169" r="3" fill="' + C.skinDark + '"/>'
     );
   }
 
@@ -339,9 +412,9 @@
     var dur = o.dur || '3.75s';
     var kt = '0;0.24;0.56;0.80;1';
     return scene('brg', 'Pessoa deitada elevando o quadril (ponte pélvica)',
-      '<rect x="34" y="180" width="234" height="15" rx="7" fill="url(#pelvic-mat)"/>' +
-      '<path d="M38,187 H264" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>' +
-      shadow(150, 197, 106) +
+      '<rect x="34" y="182" width="234" height="13" rx="6" fill="url(#pelvic-mat)"/>' +
+      '<path d="M38,188 H264" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>' +
+      shadow(150, 198, 106) +
       bridgeBody(dur, kt, '0;-19;-19;0;0', '0;32;32;0;0', '10;14;14;10;10', '0;0.85;0.85;0;0') +
       '<g opacity="0">' + aA(dur, 'opacity', '0;1;1;0;0', '0;0.22;0.6;0.72;1') +
       limb('M170,140 L170,112', 4, C.muscleHot) +
@@ -357,9 +430,9 @@
     var dur = o.dur || '5s';
     var kt = '0;0.20;0.62;0.82;1';
     return scene('bkg', 'Ponte pélvica com contração do assoalho pélvico no topo',
-      '<rect x="26" y="180" width="206" height="15" rx="7" fill="url(#pelvic-mat)"/>' +
-      '<path d="M30,187 H228" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>' +
-      shadow(126, 197, 92) +
+      '<rect x="26" y="182" width="206" height="13" rx="6" fill="url(#pelvic-mat)"/>' +
+      '<path d="M30,188 H228" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/>' +
+      shadow(126, 198, 92) +
       bridgeBody(dur, kt, '0;-19;-19;0;0', '0;32;32;0;0', '10;15;15;10;10', '0;0.95;0.95;0;0') +
       '<g transform="translate(236,62) scale(0.6)">' +
       pelvisLens('bkg-clip', {
@@ -376,7 +449,7 @@
     );
   }
 
-  /* ------------------------------------- cena 4 — agachamento na parede
+  /* ------------------------------------- cena 4 — agachamento na parede (perfil)
      Pose desenhada = fundo máximo. Subir: coxa rotate(+20) no joelho e
      tronco translate(0,-15) escorregando na parede; micro-tremor no apoio. */
 
@@ -389,111 +462,127 @@
     var tightV = '0.55;0.95;0.95;0.95;0.95;0.95;0.95;0.95;0.95;0.95;0.55';
 
     var wall =
-      '<rect x="34" y="14" width="54" height="184" rx="3" fill="#e9e1cf" stroke="#c9b995" stroke-width="1.5"/>' +
-      '<path d="M34,38 H88 M34,62 H88 M34,86 H88 M34,110 H88 M34,134 H88 M34,158 H88 M34,182 H88" stroke="#c9b995" stroke-width="1.4"/>' +
-      '<path d="M61,14 V38 M34,50 H88 M61,62 V86 M34,98 H88 M61,110 V134 M34,146 H88 M61,158 V182" stroke="#c9b995" stroke-width="1" opacity="0.65"/>' +
-      '<path d="M88,14 V198" stroke="#b3a284" stroke-width="2.5"/>';
+      '<rect x="36" y="16" width="52" height="182" rx="3" fill="#ece5d3" stroke="#d8cfb8" stroke-width="1.5"/>' +
+      '<path d="M36,40 H88 M36,64 H88 M36,88 H88 M36,112 H88 M36,136 H88 M36,160 H88 M36,184 H88" stroke="#ddd2ba" stroke-width="1.4"/>' +
+      '<path d="M62,16 V40 M36,52 H88 M62,64 V88 M36,100 H88 M62,112 V136 M36,148 H88 M62,160 V184" stroke="#ddd2ba" stroke-width="1" opacity="0.7"/>' +
+      '<path d="M88,16 V198" stroke="#c9b995" stroke-width="2.5"/>';
 
     var planted =
-      limb('M152,165 L152,190', 16, C.pants) +
-      joint(152, 165, 10.5, C.pants) +
+      seg(152, 165, 152, 190, 16, 11, C.skin) +
+      joint(152, 165, 10, C.skinLight) +
       sneaker(152, 193, 1) +
-      '<path d="M152,148 A17,17 0 0 1 135,165" fill="none" stroke="' + C.line + '" stroke-width="2">' +
+      '<path d="M152,147 A18,18 0 0 1 134,165" fill="none" stroke="' + C.line + '" stroke-width="2">' +
       aA(dur, 'opacity', '0.25;0.85;0.85;0.25', '0;0.2;0.86;1') + '</path>' +
-      micro('90°', 130, 152, { size: 11, opacity: 0.8 });
+      micro('90°', 128, 150, { size: 11, opacity: 0.8 });
 
     var moving =
       '<g transform="translate(152,165)"><g>' + aT(dur, 'rotate', thighV, kt) +
-      limb('M0,0 L-44,0', 19, C.pants) +
-      joint(-44, 0, 11, C.pantsDark) +
-      '<circle cx="-44" cy="0" r="9" fill="' + C.muscle + '">' +
+      seg(0, 0, -44, 0, 19, 16, C.skin) +
+      seg(-22, 0, -44, 0, 21, 18, C.shortsDark) +
+      joint(-44, 0, 10, C.shorts) +
+      '<circle cx="-40" cy="0" r="9" fill="' + C.muscle + '">' +
       aA(dur, 'opacity', tightV, kt) + '</circle>' +
       '</g></g>' +
       '<g><g>' + aT(dur, 'translate', torsoV, kt) +
-      '<rect x="98" y="84" width="12" height="22" rx="5" fill="' + C.skin + '"/>' +
-      '<rect x="88" y="100" width="30" height="62" rx="14" fill="url(#pelvic-suit)"/>' +
-      '<rect x="88" y="100" width="10" height="62" rx="5" fill="#ffffff" opacity="0.13"/>' +
-      head(104, 84, 15, 'right') +
-      bun(92, 70, 6) +
-      limb('M104,112 L112,128', 15, C.suitDark) +
-      limb('M112,128 L122,142', 12, C.skin) +
-      joint(112, 128, 6, C.skin) +
-      hand(124, 144, 6) +
+      seg(104, 100, 104, 84, 12, 11, C.skin) +
+      '<rect x="88" y="100" width="30" height="62" rx="13" fill="url(#pelvic-tank)"/>' +
+      '<path d="M92,102 Q104,112 116,102" fill="none" stroke="#ffffff" stroke-width="2.4"/>' +
+      headSide(104, 84, 15, 1) +
+      joint(112, 108, 8, C.skin) +
+      seg(106, 110, 114, 132, 12, 10, C.skin) +
+      seg(114, 132, 122, 148, 10, 8, C.skin) +
+      hand(124, 150, 6) +
       '</g></g>';
 
     return scene('wal', 'Pessoa encostada na parede em agachamento isométrico',
-      wall + floor() + shadow(150, 201, 66) + planted + moving +
+      wall + shadow(150, 202, 66) + planted + moving +
       cue('DESÇA', dur, '0;1;0;0', '0;0.06;0.18;1', { x: 236, y: 116, size: 13 }) +
       cue('SEGURE', dur, '0;0;1;1;0', '0;0.22;0.32;0.82;1', { x: 236, y: 116, size: 13, fill: C.muscleHot }) +
       micro('isometria nas coxas', 236, 134, { size: 10, opacity: 0.6 })
     );
   }
 
-  /* ------------------------------------------- cena 5 — caminhada no lugar */
+  /* ------------------------------------------- cena 5 — caminhada no lugar (de frente)
+     Joelho elevado = canela+pé sobem em translação enquanto a coxa (path d
+     animado) encurta por escorço; braços balançam em sentido contrário. */
 
   function sceneMarch(o) {
     o = o || {};
     var dur = o.dur || '1.1s';
     var labelDur = (parseFloat(dur) * 4).toFixed(2) + 's';
 
-    function arm(values, far) {
-      return '<g transform="translate(150,96)"' + (far ? ' opacity="0.72"' : '') + '><g>' + aT(dur, 'rotate', values) +
-        limb('M0,0 L0,15', 14, far ? C.shirtDark : C.shirt) +
-        limb('M0,15 L0,34', 11, far ? C.skinDark : C.skin) +
-        joint(0, 15, 5.5, far ? C.skinDark : C.skin) +
-        hand(0, 36, 6) +
+    function thighMorph(hipX, downVals, upVals, firstUp) {
+      var vals = firstUp
+        ? upVals + ';' + downVals + ';' + upVals + ';' + downVals + ';' + upVals
+        : downVals + ';' + upVals + ';' + downVals + ';' + upVals + ';' + downVals;
+      var d0 = firstUp ? upVals : downVals;
+      return '<path d="' + d0 + '" fill="none" stroke="' + C.skin +
+        '" stroke-width="15" stroke-linecap="round">' +
+        aA(dur, 'd', vals, null) + '</path>';
+    }
+
+    function shinGroup(kneeX, kneeY, ankleX, ankleY, shoeY, translateVals) {
+      return '<g><g>' + aT(dur, 'translate', translateVals) +
+        seg(kneeX, kneeY, ankleX, ankleY, 13, 10, C.skin) +
+        joint(kneeX, kneeY, 6.5, C.skin) +
+        shoeFront(ankleX, shoeY, 26) +
         '</g></g>';
     }
 
-    function leg(thighVals, shinVals, far) {
-      return '<g transform="translate(150,132)"' + (far ? ' opacity="0.78"' : '') + '><g>' + aT(dur, 'rotate', thighVals) +
-        limb('M0,0 L0,36', 17, far ? C.pantsDark : C.pants) +
-        joint(0, 36, 8, far ? C.pantsDark : C.pants) +
-        '<g transform="translate(0,36)"><g>' + aT(dur, 'rotate', shinVals) +
-        limb('M0,0 L0,32', 13, far ? C.skinDark : C.skin) +
-        sneaker(0, 34, 1) +
-        '</g></g></g></g>';
+    function armSwing(shoulderX, shoulderY, values, side) {
+      var s = side === 'l' ? -1 : 1;
+      return '<g transform="translate(' + shoulderX + ',' + shoulderY + ')"><g>' + aT(dur, 'rotate', values) +
+        seg(0, 0, s * 16, 30, 13, 10, C.skin) +
+        seg(s * 16, 30, s * 3, 52, 10, 8, C.skin) +
+        joint(s * 16, 30, 5.5, C.skin) +
+        hand(s * 2, 54, 5.5) +
+        '</g></g>';
     }
 
-    /* joelho alto -> alcance -> apoio -> balanço (a outra perna entra em metade do ciclo);
-       o membro do fundo é desenhado primeiro, mais escuro e transparente */
-    var legs = leg('-80;-14;12;-46;-80', '100;18;-4;58;100', true) +
-      leg('12;-46;-80;-14;12', '-4;58;100;18;-4', false);
+    /* coxas (hip 138/162,138; joelho baixo 168 / alto, por escorço, 140) */
+    var thighs =
+      thighMorph(138, 'M138,138 L135,168', 'M138,138 L132,140', false) +
+      thighMorph(162, 'M162,138 L165,168', 'M162,138 L168,140', true);
 
-    var figure =
+    /* canelas+pés desenhados na posição "joelho alto" e transladados */
+    var shins =
+      shinGroup(132, 140, 134, 162, 168,
+        '0 28;0 0;0 28;0 0;0 28') +
+      shinGroup(168, 140, 166, 162, 168,
+        '0 0;0 28;0 0;0 28;0 0');
+
+    var upper =
       '<g><g>' + aT(dur, 'translate', '0 0;0 -3;0 0;0 -3;0 0') +
-      arm('-18;8;18;-8;-18', true) +
-      arm('18;-8;-18;8;18', false) +
-      '<rect x="144" y="62" width="12" height="18" rx="5" fill="' + C.skin + '"/>' +
-      '<rect x="133" y="71" width="34" height="63" rx="15" fill="url(#pelvic-shirt)"/>' +
-      '<rect x="133" y="71" width="11" height="63" rx="5" fill="#ffffff" opacity="0.13"/>' +
-      '<path d="M136,126 H164" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>' +
-      head(150, 56, 15, 'right') +
-      '<g transform="translate(150,48)"><g>' + aT(dur, 'rotate', '0;4;0;-4;0') +
-      '<g transform="translate(-150,-48)">' + bun(139, 43, 6) + '</g></g></g>' +
-      legs +
+      armSwing(124, 80, '-8;7;-8;7;-8', 'l') +
+      armSwing(176, 80, '7;-8;7;-8;7', 'r') +
+      seg(150, 58, 150, 70, 12, 11, C.skin) +
+      traps(150, 62, 80, 26) +
+      tankFront(150, 68, 58, 58) +
+      headFront(150, 44, 14, false) +
       '</g></g>';
 
     var pace =
-      '<g opacity="0.8">' +
-      '<path d="M212,176 q7,-16 0,-30" fill="none" stroke="' + C.boneLine + '" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M230,180 q8,-18 0,-36" fill="none" stroke="' + C.boneLine + '" stroke-width="4" stroke-linecap="round" opacity="0.6"/>' +
-      '<path d="M248,184 q9,-20 0,-40" fill="none" stroke="' + C.boneLine + '" stroke-width="4" stroke-linecap="round" opacity="0.35"/>' +
+      '<g opacity="0.75">' +
+      '<path d="M216,150 q8,-14 2,-28" fill="none" stroke="' + C.boneLine + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M234,156 q9,-16 3,-32" fill="none" stroke="' + C.boneLine + '" stroke-width="4" stroke-linecap="round" opacity="0.6"/>' +
+      '<path d="M252,162 q10,-18 4,-36" fill="none" stroke="' + C.boneLine + '" stroke-width="4" stroke-linecap="round" opacity="0.35"/>' +
       '</g>';
 
     var heart =
-      '<g transform="translate(40,60)"><path d="M0,7 C-9,-3 -20,4 -12,15 L0,25 L12,15 C20,4 9,-3 0,7 Z" fill="' + C.muscle + '">' +
+      '<g transform="translate(44,62)"><path d="M0,7 C-9,-3 -20,4 -12,15 L0,25 L12,15 C20,4 9,-3 0,7 Z" fill="' + C.muscle + '">' +
       aT('1.1s', 'scale', '1 1;1.2 1.2;1 1;1.1 1.1;1 1') + '</path></g>' +
-      micro('cardio', 40, 100, { size: 10, opacity: 0.7 });
+      micro('cardio', 44, 102, { size: 10, opacity: 0.7 });
 
     return scene('mar', 'Pessoa marchando no lugar com elevação de joelhos',
-      floor() + shadow(150, 201, 62) + pace + figure + heart +
-      cue('MARCHE NO RITMO', labelDur, '0.4;1;0.4', '0;0.5;1', { fill: C.line }) +
-      micro('joelho alto', 232, 126, { size: 10, opacity: 0.6 })
+      shadow(150, 206, 64) + pace + thighs +
+      shortsFront(150, 120, 60, 30) +
+      shins + upper + heart +
+      cue('MARCHE NO RITMO', labelDur, '0.4;1;0.4', '0;0.5;1', { fill: C.line, y: 218, size: 12 }) +
+      micro('joelho alto', 240, 120, { size: 10, opacity: 0.6 })
     );
   }
 
-  /* --------------------------------------- cena 6 — respiração diafragmática
+  /* --------------------------------------- cena 6 — respiração diafragmática (de frente)
      Ciclo 14s: 4s inspire / 4s segure / 6s expire. */
 
   function sceneBreath(o) {
@@ -502,47 +591,49 @@
     var kt = '0;0.286;0.571;1';
 
     var torso =
-      shadow(150, 201, 58) +
-      '<rect x="141" y="52" width="18" height="24" rx="7" fill="' + C.skin + '"/>' +
-      head(150, 44, 15, 'front') +
-      bun(150, 29, 6.5) +
-      '<rect x="112" y="66" width="76" height="106" rx="30" fill="#f2f4ff" stroke="' + C.boneLine + '" stroke-width="2.5"/>' +
-      '<ellipse cx="150" cy="184" rx="36" ry="13" fill="' + C.pants + '"/>' +
-      '<ellipse cx="120" cy="194" rx="11" ry="5.5" fill="' + C.shoe + '" stroke="#cbd5e1" stroke-width="1"/>' +
-      '<ellipse cx="180" cy="194" rx="11" ry="5.5" fill="' + C.shoe + '" stroke="#cbd5e1" stroke-width="1"/>' +
-      '<path d="M139,67 L150,90 L161,67 Q150,62 139,67 Z" fill="' + C.skin + '"/>' +
-      '<path d="M118,84 Q112,120 118,164" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M122,96 Q150,108 178,96 M120,118 Q150,130 180,118" fill="none" stroke="#b6c2f5" stroke-opacity="0.65" stroke-width="2"/>' +
-      '<path d="M126,164 H174" stroke="' + C.boneLine + '" stroke-width="2"/>' +
-      limb('M118,86 L109,108', 15, C.shirtDark) +
-      limb('M109,108 L104,140', 12, C.skin) +
-      joint(109, 108, 6, C.skin) +
-      hand(104, 143, 6) +
-      limb('M182,86 L191,108', 15, C.shirtDark) +
-      limb('M191,108 L196,140', 12, C.skin) +
-      joint(191, 108, 6, C.skin) +
-      hand(196, 143, 6);
+      shadow(150, 203, 76) +
+      /* pernas cruzadas, sentada */
+      seg(138, 168, 108, 188, 20, 16, C.skin) +
+      seg(162, 168, 192, 188, 20, 16, C.skin) +
+      seg(108, 188, 140, 196, 14, 11, C.skin) +
+      seg(192, 188, 160, 196, 14, 11, C.skin) +
+      shoeFront(143, 199, 23) +
+      shoeFront(159, 199, 23) +
+      shortsFront(150, 148, 66, 34) +
+      seg(150, 54, 150, 68, 13, 12, C.skin) +
+      traps(150, 60, 78, 28) +
+      tankFront(150, 66, 62, 84) +
+      headFront(150, 42, 15, true) +
+      /* braços com mãos sobre os joelhos */
+      seg(122, 78, 106, 128, 14, 11, C.skin) +
+      seg(106, 128, 108, 182, 11, 9, C.skin) +
+      joint(106, 128, 6, C.skin) +
+      hand(109, 185, 7) +
+      seg(178, 78, 194, 128, 14, 11, C.skin) +
+      seg(194, 128, 192, 182, 11, 9, C.skin) +
+      joint(194, 128, 6, C.skin) +
+      hand(191, 185, 7);
 
     var airway =
-      '<path d="M150,74 L150,96" stroke="#7c8cf0" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-      '<path d="M150,96 L136,106 M150,96 L164,106" stroke="#7c8cf0" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-      '<path d="M136,106 L128,119 M136,106 L143,119 M164,106 L157,119 M164,106 L172,119" stroke="#7c8cf0" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
-      '<path d="M150,68 L150,104" stroke="' + C.suit + '" stroke-width="4" fill="none" ' +
-      'stroke-linecap="round" stroke-dasharray="4 12" opacity="0.9">' +
+      '<path d="M150,70 L150,94" stroke="#7aa5e8" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M150,94 L138,104 M150,94 L162,104" stroke="#7aa5e8" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M138,104 L130,116 M138,104 L144,117 M162,104 L156,117 M162,104 L170,116" stroke="#7aa5e8" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M150,66 L150,102" stroke="#ffffff" stroke-width="4" fill="none" ' +
+      'stroke-linecap="round" stroke-dasharray="4 12" opacity="0.85">' +
       aA(dur, 'stroke-dashoffset', '0;-32;0;0', kt, { mode: 'linear' }) + '</path>';
 
     var lungs =
-      '<g transform="translate(150,92)"><g>' + aT(dur, 'scale', '1 1;1.1 1.16;1.1 1.16;1 1', kt) +
-      '<path d="M-4,-16 C-26,-14 -34,4 -30,22 C-28,30 -14,32 -8,25 C-3,19 -2,0 -4,-16 Z" fill="#c7d2fe" stroke="#8d9bf0" stroke-width="2"/>' +
-      '<path d="M4,-16 C26,-14 34,4 30,22 C28,30 14,32 8,25 C3,19 2,0 4,-16 Z" fill="#c7d2fe" stroke="#8d9bf0" stroke-width="2"/>' +
-      '<path d="M-20,-6 Q-24,8 -18,20" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M20,-6 Q24,8 18,20" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/>' +
+      '<g transform="translate(150,96)"><g>' + aT(dur, 'scale', '1 1;1.1 1.16;1.1 1.16;1 1', kt) +
+      '<path d="M-4,-16 C-26,-14 -34,4 -30,22 C-28,30 -14,32 -8,25 C-3,19 -2,0 -4,-16 Z" fill="#dbeafe" fill-opacity="0.92" stroke="#7aa5e8" stroke-width="2"/>' +
+      '<path d="M4,-16 C26,-14 34,4 30,22 C28,30 14,32 8,25 C3,19 2,0 4,-16 Z" fill="#dbeafe" fill-opacity="0.92" stroke="#7aa5e8" stroke-width="2"/>' +
+      '<path d="M-20,-6 Q-24,8 -18,20" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M20,-6 Q24,8 18,20" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>' +
       '</g></g>';
 
     var diaphragm =
-      '<g transform="translate(150,120)"><g>' + aT(dur, 'translate', '0 0;0 9;0 9;0 0', kt) +
+      '<g transform="translate(150,126)"><g>' + aT(dur, 'translate', '0 0;0 9;0 9;0 0', kt) +
       '<g>' + aT(dur, 'scale', '1 1;1 0.45;1 0.45;1 1', kt) +
-      '<path d="M-30,4 Q0,-16 30,4" fill="none" stroke="' + C.muscle + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M-30,4 Q0,-16 30,4" fill="none" stroke="' + C.muscleHot + '" stroke-width="6" stroke-linecap="round"/>' +
       '</g>' +
       '<g opacity="0">' + aA(dur, 'opacity', '0;1;1;0;0', '0;0.1;0.5;0.62;1') +
       '<path d="M-18,10 L-18,22 M-23,17 L-18,22 L-13,17" fill="none" stroke="' + C.muscleHot + '" stroke-width="3" stroke-linecap="round"/>' +
@@ -550,27 +641,27 @@
       '</g></g></g>';
 
     var belly =
-      '<g transform="translate(150,140)"><g>' + aT(dur, 'scale', '1 1;1.16 1.2;1.16 1.2;1 1', kt) +
-      '<path d="M-30,-2 Q0,26 30,-2" fill="none" stroke="' + C.suit + '" stroke-width="5" stroke-linecap="round" opacity="0.85"/>' +
+      '<g transform="translate(150,144)"><g>' + aT(dur, 'scale', '1 1;1.16 1.2;1.16 1.2;1 1', kt) +
+      '<path d="M-28,-2 Q0,26 28,-2" fill="none" stroke="' + C.skinDark + '" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>' +
       '</g></g>';
 
     var expand =
       '<g opacity="0">' + aA(dur, 'opacity', '0;1;1;0;0', '0;0.12;0.5;0.62;1') +
-      '<path d="M96,110 L84,110 M89,105 L84,110 L89,115" fill="none" stroke="' + C.line + '" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M204,110 L216,110 M211,105 L216,110 L211,115" fill="none" stroke="' + C.line + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M100,108 L88,108 M93,103 L88,108 L93,113" fill="none" stroke="' + C.line + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M200,108 L212,108 M207,103 L212,108 L207,113" fill="none" stroke="' + C.line + '" stroke-width="3" stroke-linecap="round"/>' +
       '</g>';
 
-    return scene('bre', 'Torso em corte mostrando pulmões, diafragma e abdômen durante a respiração',
+    return scene('bre', 'Torso mostrando pulmões, diafragma e abdômen durante a respiração',
       torso + lungs + airway + diaphragm + belly + expand +
-      micro('diafragma', 252, 128, { size: 10, opacity: 0.75 }) +
-      '<path d="M226,124 L184,122" stroke="' + C.boneLine + '" stroke-width="1.5" stroke-dasharray="3 4"/>' +
-      cue('INSPIRE 4s', dur, '0;1;1;0;0', '0;0.06;0.27;0.33;1', { x: 78, fill: C.suit, size: 13 }) +
+      micro('diafragma', 244, 126, { size: 10, opacity: 0.75 }) +
+      '<path d="M218,122 L186,122" stroke="' + C.boneLine + '" stroke-width="1.5" stroke-dasharray="3 4"/>' +
+      cue('INSPIRE 4s', dur, '0;1;1;0;0', '0;0.06;0.27;0.33;1', { x: 78, fill: C.tankDark, size: 13 }) +
       cue('SEGURE 4s', dur, '0;0;1;1;0;0', '0;0.29;0.35;0.55;0.60;1', { x: 222, fill: C.gold, size: 13 }) +
       cue('EXPIRE 6s', dur, '0;0;1;1;0', '0;0.58;0.64;0.94;1', { x: 150, fill: C.line, size: 13 })
     );
   }
 
-  /* ------------------------------------ cena 8 — alongamento pélvico */
+  /* ------------------------------------ cena 8 — alongamento pélvico (de frente) */
 
   function sceneStretch(o) {
     o = o || {};
@@ -581,47 +672,45 @@
       var s = side === 'l' ? -1 : 1;
       var flap = side === 'l' ? '0;-8;8;-7;7;0' : '0;8;-8;7;-7;0';
       return '<g transform="translate(150,168)"><g>' + aT(dur, 'rotate', flap, kt) +
-        limb('M0,0 L' + (s * 44) + ',10', 19, C.pants) +
-        joint(s * 46, 11, 10, C.pants) +
+        seg(0, 0, s * 44, 12, 20, 16, C.skin) +
+        joint(s * 46, 13, 10, C.skinLight) +
         '</g></g>';
     }
 
     var legs =
       leg('l') + leg('r') +
-      limb('M106,179 L134,192', 14, C.skin) +
-      limb('M194,179 L166,192', 14, C.skin) +
-      '<ellipse cx="138" cy="195" rx="13" ry="6.5" fill="' + C.shoe + '" stroke="#cbd5e1" stroke-width="1"/>' +
-      '<ellipse cx="162" cy="195" rx="13" ry="6.5" fill="' + C.shoe + '" stroke="#cbd5e1" stroke-width="1"/>' +
-      '<path d="M127,198 H149 M151,198 H173" stroke="' + C.shoeAccent + '" stroke-width="2.5"/>' +
-      '<ellipse cx="150" cy="184" rx="16" ry="10" fill="' + C.pantsDark + '"/>' +
-      '<ellipse cx="150" cy="184" rx="9" ry="4" fill="' + C.muscle + '">' +
-      aA(dur, 'opacity', '0.15;0.25;0.75;0.9;0.8;0.15', kt) + '</ellipse>';
+      seg(104, 181, 139, 194, 14, 11, C.skin) +
+      seg(196, 181, 161, 194, 14, 11, C.skin) +
+      shoeFront(141, 198, 24) +
+      shoeFront(161, 198, 24) +
+      shortsFront(150, 146, 66, 34) +
+      '<ellipse cx="150" cy="182" rx="14" ry="7" fill="' + C.muscleHot + '">' +
+      aA(dur, 'opacity', '0.18;0.3;0.8;0.9;0.8;0.18', kt) + '</ellipse>';
 
     var trunk =
       '<g transform="translate(150,168)"><g>' + aT(dur, 'translate', '0 0;0 0;0 14;0 18;0 18;0 0', kt) +
       '<g>' + aT(dur, 'scale', '1 1;1 1;0.9 0.8;0.9 0.74;0.9 0.74;1 1', kt) +
-      '<rect x="-6" y="-72" width="12" height="20" rx="5" fill="' + C.skin + '"/>' +
-      '<rect x="-17" y="-66" width="34" height="68" rx="16" fill="url(#pelvic-coral)"/>' +
-      '<rect x="-17" y="-66" width="10" height="68" rx="5" fill="#ffffff" opacity="0.14"/>' +
-      head(0, -80, 15, 'front') +
-      bun(0, -96, 6) +
-      limb('M-14,-52 L-24,-30', 14, '#c94f38') +
-      limb('M-24,-30 L-18,-2', 11, C.skin) +
-      joint(-24, -30, 5.5, C.skin) +
-      hand(-16, 2, 6) +
-      limb('M14,-52 L24,-30', 14, '#c94f38') +
-      limb('M24,-30 L18,-2', 11, C.skin) +
-      joint(24, -30, 5.5, C.skin) +
-      hand(16, 2, 6) +
+      seg(0, -68, 0, -52, 12, 11, C.skin) +
+      traps(0, -70, -54, 17) +
+      tankFront(0, -64, 58, 66) +
+      headFront(0, -82, 15, true) +
+      seg(-16, -54, -34, -24, 13, 10, C.skin) +
+      seg(-34, -24, -16, 14, 10, 8, C.skin) +
+      joint(-34, -24, 5.5, C.skin) +
+      hand(-14, 17, 6.5) +
+      seg(16, -54, 34, -24, 13, 10, C.skin) +
+      seg(34, -24, 16, 14, 10, 8, C.skin) +
+      joint(34, -24, 5.5, C.skin) +
+      hand(14, 17, 6.5) +
       '</g></g></g>';
 
     return scene('str', 'Pessoa sentada em borboleta inclinando o tronco à frente',
-      '<ellipse cx="150" cy="196" rx="114" ry="12" fill="url(#pelvic-mat)"/>' +
-      shadow(150, 200, 84) + legs + trunk +
+      '<ellipse cx="150" cy="198" rx="108" ry="11" fill="url(#pelvic-mat)"/>' +
+      shadow(150, 201, 84) + legs + trunk +
       cue('INCLINE À FRENTE', dur, '0;1;1;1;0;0', '0;0.1;0.42;0.84;0.92;1', { fill: C.muscleHot, size: 13 }) +
       cue('SEGURE', dur, '0;0;1;1;0;0', '0;0.2;0.34;0.8;0.9;1', { y: 26, fill: C.line, size: 13 }) +
-      micro('coxas e virilha', 244, 146, { size: 10, opacity: 0.65 }) +
-      '<path d="M222,152 L200,168" stroke="' + C.boneLine + '" stroke-width="1.5" stroke-dasharray="3 4"/>'
+      micro('coxas e virilha', 238, 148, { size: 10, opacity: 0.65 }) +
+      '<path d="M216,154 L198,168" stroke="' + C.boneLine + '" stroke-width="1.5" stroke-dasharray="3 4"/>'
     );
   }
 
