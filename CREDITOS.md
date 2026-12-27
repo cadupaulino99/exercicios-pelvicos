@@ -2,10 +2,31 @@
 
 As animações Lottie usadas nesta aplicação foram descarregadas das páginas
 públicas gratuitas do [LottieFiles](https://lottiefiles.com) e são utilizadas
-ao abrigo da **Lottie Simple License** (uso gratuito, com atribuição ao autor).
+ao abrigo da **Lottie Simple License**
+(texto oficial: <https://lottiefiles.com/page/license>).
+
+## O que a licença permite e obriga
+
+A Lottie Simple License permite descarregar, reproduzir, modificar, publicar
+e distribuir os ficheiros — incluindo para fins comerciais e em repositórios
+públicos / GitHub Pages — desde que:
+
+- os ficheiros, e também as versões modificadas (obras derivadas, como os
+  JSON com imagens incorporadas em `animations/lottie-data.js`), continuem a
+  ser distribuídos sob esta mesma licença, sem termos adicionais nem medidas
+  técnicas restritivas (DRM);
+- os ficheiros não sejam compilados/coletados para replicar ou desenvolver um
+  serviço semelhante ou concorrente ao LottieFiles;
+- a atribuição não é obrigatória, mas é encorajada; quando feita, deve ser
+  visível ao utilizador final — é o caso desta app, que credita os autores
+  por baixo do palco e neste ficheiro;
+- os ficheiros são fornecidos "as is", sem garantia de qualquer espécie.
+
+## Fontes utilizadas
+
 Os JSON vivem em `animations/lottie-data.js` (objeto `window.PELVIC_LOTTIE`),
-com as imagens incorporadas em data URI para a app continuar a funcionar
-offline e a partir de `file://`.
+com as imagens incorporadas em data URI para a app funcionar offline e a
+partir de `file://`.
 
 | Chave | Título | Autor | Página | Exercícios na app |
 |---|---|---|---|---|
