@@ -244,6 +244,27 @@
             .exercise-card, .overlay, .done-card, .guide-phase.hot::before { animation: none; }
             .btn, .time-progress-fill, .progress-segments .segment { transition: none; }
         }
+    
+        /* --------------------------------------------------- animações Lottie + lente pélvica */
+        .lottie-anim { position: absolute; inset: 0; }
+        .lottie-anim svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+        .pelvic-lens {
+            position: absolute; right: 14px; bottom: 14px; width: 92px; height: 92px; z-index: 2;
+            border-radius: 50%; background: rgba(255,255,255,0.85);
+            box-shadow: 0 6px 18px rgba(12,59,55,0.14), inset 0 0 0 1px rgba(15,118,110,0.12);
+            display: flex; align-items: center; justify-content: center;
+            -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+        }
+        .pelvic-lens svg { width: 84%; height: 84%; display: block; }
+        .pelvic-lens .lens-muscle { transform-origin: 60px 66px; transition: transform 0.45s ease, fill 0.45s ease; }
+        .pelvic-lens .lens-ring { transition: opacity 0.45s ease; }
+        .pelvic-lens.is-hot .lens-muscle { transform: scale(1.24); fill: #D94F2B; }
+        .pelvic-lens.is-hot .lens-ring { opacity: 0.9; }
+        .anim-unavailable { margin: 0; text-align: center; font-size: 13px; color: #6B7B76; padding: 0 20px; }
+        .anim-credits { margin-top: 10px; text-align: center; font-size: 11px; line-height: 1.5; color: #6B7B76; }
+        @media (prefers-reduced-motion: reduce) {
+            .pelvic-lens .lens-muscle, .pelvic-lens .lens-ring { transition: none; }
+        }
     </style>
 </head>
 <body>
@@ -301,6 +322,7 @@
                 </div>
             </div>
             <div class="time-progress" aria-hidden="true"><div class="time-progress-fill" id="timerProgressFill"></div></div>
+            <p class="anim-credits">Animações LottieFiles (Lottie Simple License): Yago Lucri, 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan e Kyle Tole.</p>
 
             <div class="exercise-info">
                 <div class="info-item">
@@ -378,7 +400,9 @@
         </div>
     </main>
 
-    <script src="animations/exercise-animations.js"></script>
+    <script src="animations/lottie.min.js"></script>
+    <script src="animations/lottie-data.js"></script>
+    <script src="animations/lottie-player.js"></script>
     <script>
         const exercises = [
             { name: "Kegel Básico", duration: 100, reps: 10, instructions: "Contraia os músculos pélvicos (como se segurasse urina) por 5 segundos, depois relaxe por 5 segundos. Repita 10 vezes.", category: "Pélvica", anim: "kegel" },
@@ -450,8 +474,7 @@
             document.getElementById('totalExercises').textContent = String(exercises.length).padStart(2, '0');
             document.getElementById('exerciseIndex').textContent = num;
             updateProgress();
-            animHost.innerHTML = PelvicAnimations.render(ex);
-            PelvicAnimations.play(animHost);
+            PelvicPlayer.mount(animHost, ex);
             timeLeft = ex.duration;
             updateTimerDisplay();
             updateGuide();
@@ -459,7 +482,7 @@
 
         function updateGuide() {
             const ex = exercises[currentExercise];
-            const cycle = PelvicAnimations.cycleSeconds(ex);
+            const cycle = PelvicPlayer.cycleSeconds(ex);
             const elapsed = ex.duration - timeLeft;
             const phaseEl = document.getElementById('guidePhase');
             const repEl = document.getElementById('guideRep');
@@ -467,17 +490,16 @@
                 phaseEl.textContent = elapsed > 0 ? 'Pausado' : 'Pronto para iniciar';
                 phaseEl.className = 'guide-phase idle';
                 repEl.textContent = '';
+                PelvicPlayer.setPhase(null);
                 return;
             }
-            /* um único relógio para a contagem e para o desenho */
-            const svg = animHost.querySelector('svg');
-            if (svg && typeof svg.setCurrentTime === 'function') svg.setCurrentTime(elapsed % cycle);
-            const phase = PelvicAnimations.phaseAt(ex, elapsed);
+            const phase = PelvicPlayer.phaseAt(ex, elapsed);
             phaseEl.textContent = phase ? phase.label : 'MANTENHA';
             phaseEl.className = 'guide-phase' + (phase && phase.hot ? ' hot' : '');
             repEl.textContent = ex.reps > 1
                 ? 'Repetição ' + Math.min(ex.reps, Math.floor(elapsed / cycle) + 1) + ' de ' + ex.reps
                 : 'Mantendo ' + elapsed + 's';
+            PelvicPlayer.setPhase(phase);
         }
 
         function updateTimerDisplay() {
@@ -491,14 +513,14 @@
         function startExercise() {
             if (isRunning) {
                 isRunning = false; clearInterval(timer);
-                PelvicAnimations.pause(animHost);
+                PelvicPlayer.pause(animHost);
                 updateGuide();
                 setStartBtn('play', 'Continuar');
                 document.getElementById('timerDisplay').classList.remove('timer-active');
                 return;
             }
             isRunning = true;
-            PelvicAnimations.play(animHost);
+            PelvicPlayer.play(animHost);
             setStartBtn('pause', 'Pausar');
             document.getElementById('timerDisplay').classList.add('timer-active');
             timer = setInterval(() => {
@@ -509,7 +531,8 @@
 
         function completeExercise() {
             clearInterval(timer); isRunning = false;
-            PelvicAnimations.pause(animHost);
+            PelvicPlayer.pause(animHost);
+            PelvicPlayer.setPhase(null);
             setStartBtn('check', 'Concluído');
             document.getElementById('timerDisplay').classList.remove('timer-active');
             const ex = exercises[currentExercise];
