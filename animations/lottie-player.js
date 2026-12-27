@@ -20,7 +20,7 @@
     marcha:      { src: 'highknees',   speed: 0.88 },
     respiracao:  { src: 'deepbreath',  speed: 0.45 },
     ponteKegel:  { src: 'glutebridge', speed: 1.2,  lens: true, zoom: 1.5, origin: '50% 62%' },
-    alongamento: { src: 'bend',        speed: 0.13 }
+    alongamento: { src: 'childspose',  speed: 0.55, zoom: 1.65, origin: '50% 60%' }
   };
 
   /* Lente anatómica: bacia esquemática com o plano do assoalho pélvico.
