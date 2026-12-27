@@ -3,772 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0C3B37">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230C3B37'/%3E%3Cpath d='M14 26 Q32 44 50 26' stroke='%23FFF7EA' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M20 36 Q32 47 44 36' stroke='%23E86A4A' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='19' r='4' fill='%23E86A4A'/%3E%3C/svg%3E">
-    <title>Exercícios Pélvicos &amp; Saúde</title>
-    <style>
-        :root {
-            --ink: #17302E;
-            --teal: #0F766E;
-            --teal-dark: #0C3B37;
-            --teal-soft: #E9F1EC;
-            --coral: #E86A4A;
-            --coral-dark: #C2541F;
-            --cream: #F7F2EA;
-            --paper: #FFFEFA;
-            --line: #E6DCCB;
-            --muted: #6B7A75;
-            --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
-            --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: var(--sans);
-            background: var(--cream);
-            color: var(--ink);
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-        }
-        .container { max-width: 560px; margin: 0 auto; padding: 0 18px 112px; }
-
-        /* ---------------------------------------------------------- hero */
-        .hero {
-            background: linear-gradient(155deg, #0A3531 0%, #0F766E 58%, #14957F 100%);
-            color: #FFF7EA;
-            border-radius: 0 0 30px 30px;
-            overflow: hidden;
-            position: relative;
-        }
-        .hero::before, .hero::after {
-            content: "";
-            position: absolute;
-            border: 1.5px solid rgba(255, 247, 234, 0.14);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-        .hero::before { width: 280px; height: 280px; right: -90px; top: -110px; }
-        .hero::after { width: 170px; height: 170px; right: 30px; top: 46px; }
-        .hero-inner { max-width: 560px; margin: 0 auto; padding: 22px 20px 52px; position: relative; z-index: 1; }
-        .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .brand { display: flex; align-items: center; gap: 11px; }
-        .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: rgba(255,247,234,0.12); border: 1px solid rgba(255,247,234,0.22); }
-        .brand-mark svg { width: 27px; height: 27px; }
-        .brand-text { display: flex; flex-direction: column; line-height: 1.12; }
-        .brand-name { font-family: var(--serif); font-size: 20px; font-weight: 700; letter-spacing: 0.01em; }
-        .brand-name em { font-style: normal; color: #FFB59E; }
-        .brand-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,247,234,0.66); margin-top: 2px; }
-        .today-pill {
-            font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
-            color: #FFF7EA; background: rgba(255,247,234,0.12); border: 1px solid rgba(255,247,234,0.24);
-            padding: 7px 12px; border-radius: 999px; white-space: nowrap;
-        }
-        .hero-eyebrow {
-            margin-top: 30px; font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #FFB59E;
-            display: flex; align-items: center; gap: 10px;
-        }
-        .hero-eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--coral); border-radius: 2px; }
-        .hero h1 { font-family: var(--serif); font-size: 40px; line-height: 1.06; font-weight: 600; letter-spacing: -0.015em; margin-top: 10px; }
-        .hero h1 em { font-style: italic; color: #FFB59E; }
-        .hero-sub { margin-top: 12px; font-size: 15px; line-height: 1.55; color: rgba(255,247,234,0.84); max-width: 42ch; }
-
-        /* ---------------------------------------------------------- stats */
-        .stats {
-            margin-top: -30px; position: relative; z-index: 2;
-            background: var(--paper); border: 1px solid var(--line); border-radius: 20px;
-            display: grid; grid-template-columns: repeat(3, 1fr);
-            box-shadow: 0 18px 36px rgba(23, 48, 46, 0.10);
-            padding: 16px 6px;
-        }
-        .stat-card { text-align: center; padding: 2px 8px; }
-        .stat-card + .stat-card { border-left: 1px solid var(--line); }
-        .stat-value { font-family: var(--serif); font-size: 29px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-        .stat-card:nth-child(2) .stat-value { color: var(--coral-dark); }
-        .stat-card:nth-child(3) .stat-value { color: var(--teal); }
-        .stat-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
-
-        /* ------------------------------------------------------- progresso */
-        .counter-row { display: flex; align-items: center; justify-content: space-between; margin: 22px 2px 10px; }
-        .counter-label { font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); }
-        .counter-label strong { color: var(--teal); font-variant-numeric: tabular-nums; }
-        .counter-muted { color: var(--muted); text-transform: none; letter-spacing: 0.04em; font-weight: 600; }
-        .progress-pct { font-size: 12px; font-weight: 800; color: var(--teal-dark); background: var(--teal-soft); border: 1px solid #CFE0D6; padding: 4px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
-        .progress-segments { display: flex; gap: 6px; }
-        .progress-segments .segment { flex: 1; height: 6px; border-radius: 999px; background: #E3D9C6; transition: background 0.35s ease; }
-        .progress-segments .segment.done { background: var(--teal); }
-        .progress-segments .segment.current { background: var(--coral); }
-
-        /* ---------------------------------------------------------- cartão */
-        .exercise-card {
-            background: var(--paper); border: 1px solid var(--line); border-radius: 26px;
-            padding: 24px 22px 22px; margin-top: 16px; position: relative; overflow: hidden;
-            box-shadow: 0 24px 48px rgba(23, 48, 46, 0.10);
-            animation: rise 0.5s ease both;
-        }
-        @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-        .exercise-index {
-            position: absolute; top: 2px; right: 16px; z-index: 0;
-            font-family: var(--serif); font-size: 74px; font-weight: 700; line-height: 1;
-            color: rgba(15, 118, 110, 0.08); pointer-events: none; font-variant-numeric: tabular-nums;
-        }
-        .exercise-head { position: relative; z-index: 1; }
-        .exercise-category {
-            display: inline-flex; align-items: center; gap: 9px;
-            font-size: 10.5px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--teal);
-        }
-        .exercise-category::before { content: ""; width: 24px; height: 2px; border-radius: 2px; background: var(--coral); }
-        .exercise-name { font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; margin-top: 8px; }
-
-        .animation-container {
-            width: 100%; height: 248px; margin-top: 18px; position: relative; z-index: 1;
-            background-color: #EDF3EE;
-            background-image: radial-gradient(rgba(15, 118, 110, 0.16) 1px, transparent 1.2px);
-            background-size: 15px 15px;
-            border: 1px solid #DCE7DE; border-radius: 20px;
-            overflow: hidden; display: flex; align-items: center; justify-content: center;
-        }
-        .animation-container svg { pointer-events: none; }
-
-        /* --------------------------------------------------- sessão / timer */
-        .session-strip {
-            margin-top: 16px; position: relative; z-index: 1;
-            display: flex; align-items: center; gap: 16px;
-            background: #FBF8F1; border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px;
-        }
-        .time-block { min-width: 112px; }
-        .micro-label { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
-        .timer-display { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; font-variant-numeric: tabular-nums; color: var(--ink); }
-        .timer-display.timer-active { color: var(--teal-dark); }
-        .strip-divider { width: 1px; align-self: stretch; background: var(--line); }
-        .phase-block { flex: 1; min-width: 0; }
-        .session-guide { display: flex; align-items: center; min-height: 22px; }
-        .guide-phase { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal-dark); }
-        .guide-phase::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); flex: none; }
-        .guide-phase.hot { color: var(--coral-dark); }
-        .guide-phase.hot::before { background: var(--coral); animation: dotPulse 0.9s ease-in-out infinite; }
-        .guide-phase.idle { color: var(--muted); }
-        .guide-phase.idle::before { background: #C9BFA9; }
-        @keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.55; } }
-        .guide-rep { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; min-height: 17px; }
-        .time-progress { height: 4px; border-radius: 999px; background: #EAE1CF; margin-top: 10px; overflow: hidden; position: relative; z-index: 1; }
-        .time-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), var(--coral)); transition: width 0.95s linear; }
-
-        /* ------------------------------------------------------------ infos */
-        .exercise-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; position: relative; z-index: 1; }
-        .info-item { display: flex; align-items: center; gap: 12px; background: #F7F3EC; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
-        .info-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--teal-soft); color: var(--teal-dark); flex: none; }
-        .info-icon svg { width: 19px; height: 19px; }
-        .info-value { font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-        .info-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
-
-        .instructions { display: flex; gap: 12px; margin-top: 14px; position: relative; z-index: 1; background: #EAF3F0; border: 1px solid #CFE3DA; border-radius: 18px; padding: 15px 16px; }
-        .instructions-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--teal); color: #FFF7EA; flex: none; }
-        .instructions-icon svg { width: 19px; height: 19px; }
-        .instructions-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal-dark); }
-        .instructions-text { color: #3E4F4B; line-height: 1.55; font-size: 14.5px; margin-top: 5px; }
-
-        /* ------------------------------------------------- programas / dicas */
-        .program-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
-        .program-tab { appearance: none; border: 0; border-radius: 12px; min-height: 44px; padding: 8px 10px; background: transparent; color: var(--muted); font-family: var(--sans); font-size: 14.5px; font-weight: 800; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
-        .program-tab:hover { color: var(--teal-dark); }
-        .program-tab:focus-visible { outline: 3px solid rgba(232, 106, 74, 0.5); outline-offset: 2px; }
-        .program-tab[aria-pressed="true"] { background: var(--teal-dark); color: #FFF7EA; box-shadow: 0 8px 18px rgba(12, 59, 55, 0.22); }
-
-        .exercise-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; position: relative; z-index: 1; }
-        .tip-item { background: #F7F3EC; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; color: #44554F; font-size: 13.5px; line-height: 1.5; }
-        .tip-stop { background: #FFF4E0; border-color: #F0D9A8; color: #7A5B12; }
-        .tip-label { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--teal-dark); margin-bottom: 5px; }
-        .tip-stop .tip-label { color: #8A5A00; }
-        .tip-safety { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(138, 90, 0, 0.18); font-weight: 700; }
-        @media (max-width: 430px) { .exercise-tips { grid-template-columns: 1fr; } }
-
-        .reminder { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px; margin-top: 16px; }
-        .reminder[hidden] { display: none; }
-        .reminder-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-        .reminder h3 { font-family: var(--serif); font-size: 20px; font-weight: 600; }
-        .reminder-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--teal-dark); cursor: pointer; white-space: nowrap; margin-top: 3px; }
-        .reminder-toggle input { width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer; }
-        .reminder p { color: #54665F; font-size: 14px; line-height: 1.6; margin-top: 8px; }
-        .reminder select { font-family: var(--sans); font-size: 14px; font-weight: 700; color: var(--ink); background: #F7F3EC; border: 1px solid var(--line); border-radius: 9px; padding: 4px 8px; }
-        .reminder-note { font-size: 12.5px !important; color: var(--muted) !important; border-top: 1px solid #EFE7D8; padding-top: 10px; }
-        .reminder-status { font-weight: 700; color: var(--teal-dark) !important; }
-
-        /* --------------------------------------------------------- controlos */
-                .controls {
-            position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 40;
-            width: min(560px, 100%); margin: 0;
-            padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
-            background: rgba(247, 242, 234, 0.9); backdrop-filter: blur(10px);
-            border-top: 1px solid var(--line);
-            display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 10px;
-        }
-        .btn {
-            appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            min-height: 52px; padding: 0 12px; border-radius: 15px; border: 1px solid transparent;
-            font-family: var(--sans); font-size: 15px; font-weight: 700; cursor: pointer;
-            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .btn svg { width: 18px; height: 18px; flex: none; }
-        .btn:active { transform: scale(0.97); }
-        .btn:focus-visible { outline: 3px solid rgba(232, 106, 74, 0.5); outline-offset: 2px; }
-        .btn-ghost { background: var(--paper); color: var(--ink); border-color: #D8CDB8; }
-        .btn-ghost:hover { border-color: var(--teal); color: var(--teal-dark); background: #F2F7F4; }
-        .btn-primary { background: var(--teal-dark); color: #FFF7EA; box-shadow: 0 12px 24px rgba(12, 59, 55, 0.26); }
-        .btn-primary:hover { background: var(--teal); transform: translateY(-1px); }
-
-        /* --------------------------------------------------------- secções */
-        .benefits { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 22px; margin-top: 16px; }
-        .benefits h3 { font-family: var(--serif); font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
-        .benefits h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-        .benefits ul { list-style: none; margin-top: 6px; }
-        .benefits li { display: flex; align-items: center; gap: 11px; padding: 11px 0; color: #44554F; font-size: 14.5px; border-bottom: 1px solid #EFE7D8; }
-        .benefits li:last-child { border-bottom: none; padding-bottom: 2px; }
-        .benefit-icon { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: var(--teal-soft); color: var(--teal-dark); flex: none; }
-        .benefit-icon svg { width: 12px; height: 12px; }
-
-        .warning { display: flex; gap: 12px; margin-top: 14px; background: #FFF4E0; border: 1px solid #F0D9A8; border-radius: 18px; padding: 16px; }
-        .warning-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: #F5C04E; color: #7A4E00; flex: none; }
-        .warning-icon svg { width: 19px; height: 19px; }
-        .warning-title { font-size: 11px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: #8A5A00; }
-        .warning-text { color: #7A5B12; font-size: 13.5px; line-height: 1.55; margin-top: 4px; }
-
-        .footer-note { text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-top: 20px; padding: 0 12px; }
-
-        /* ------------------------------------------------------------- overlay */
-        .overlay {
-            position: fixed; inset: 0; z-index: 50; padding: 24px;
-            background: rgba(10, 38, 34, 0.55); backdrop-filter: blur(3px);
-            display: flex; align-items: center; justify-content: center;
-            animation: overlayIn 0.25s ease-out;
-        }
-        .overlay[hidden] { display: none; }
-        .done-card {
-            background: var(--paper); border: 1px solid var(--line); border-radius: 26px;
-            padding: 32px 28px 26px; max-width: 370px; width: 100%; text-align: center;
-            box-shadow: 0 28px 60px rgba(10, 38, 34, 0.35);
-            animation: cardIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25);
-        }
-        .done-icon { display: grid; place-items: center; width: 74px; height: 74px; margin: 0 auto; border-radius: 50%; background: var(--teal-soft); color: var(--teal-dark); }
-        .done-icon svg { width: 34px; height: 34px; }
-        .done-card h2 { font-family: var(--serif); font-size: 27px; font-weight: 600; margin-top: 16px; }
-        .done-card p { color: #54665F; line-height: 1.6; margin-top: 9px; font-size: 15px; }
-        .done-card .btn { width: 100%; margin-top: 22px; }
-        @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes cardIn { from { transform: scale(0.9) translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
-
-        @media (max-width: 430px) {
-            .btn-ghost span { display: none; }
-            .btn-ghost { padding: 0 6px; }
-        }
-        @media (max-width: 380px) {
-            .hero h1 { font-size: 33px; }
-            .exercise-name { font-size: 25px; }
-            .timer-display { font-size: 32px; }
-            .btn { font-size: 13.5px; gap: 6px; padding: 0 8px; }
-            .today-pill { display: none; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .exercise-card, .overlay, .done-card, .guide-phase.hot::before { animation: none; }
-            .btn, .time-progress-fill, .progress-segments .segment { transition: none; }
-        }
-    
-        /* --------------------------------------------------- animações Lottie + lente pélvica */
-        .lottie-anim { position: absolute; inset: 0; }
-        .lottie-anim svg { width: 100%; height: 100%; display: block; pointer-events: none; }
-        .pelvic-lens {
-            position: absolute; right: 14px; bottom: 14px; width: 92px; height: 92px; z-index: 2;
-            border-radius: 50%; background: rgba(255,255,255,0.85);
-            box-shadow: 0 6px 18px rgba(12,59,55,0.14), inset 0 0 0 1px rgba(15,118,110,0.12);
-            display: flex; align-items: center; justify-content: center;
-            -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-        }
-        .pelvic-lens svg { width: 84%; height: 84%; display: block; }
-        .pelvic-lens .lens-muscle { transform-origin: 60px 66px; transition: transform 0.45s ease, fill 0.45s ease; }
-        .pelvic-lens .lens-ring { transition: opacity 0.45s ease; }
-        .pelvic-lens.is-hot .lens-muscle { transform: scale(1.24); fill: #D94F2B; }
-        .pelvic-lens.is-hot .lens-ring { opacity: 0.9; }
-        .anim-unavailable { margin: 0; text-align: center; font-size: 13px; color: #6B7B76; padding: 0 20px; }
-        .anim-credits { margin-top: 10px; text-align: center; font-size: 11px; line-height: 1.5; color: #6B7B76; }
-        @media (prefers-reduced-motion: reduce) {
-            .pelvic-lens .lens-muscle, .pelvic-lens .lens-ring { transition: none; }
-        }
-    </style>
+    <meta name="theme-color" content="#0f766e">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M14 26 Q32 44 50 26' stroke='%23ffffff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='19' r='4' fill='%23ffffff'/%3E%3C/svg%3E">
+    <title>Exercícios diários</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header class="hero">
-        <div class="hero-inner">
-            <div class="brand-row">
-                <div class="brand">
-                    <span class="brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" fill="none"><path d="M5 12 Q16 24 27 12" stroke="#FFF7EA" stroke-width="2.4" stroke-linecap="round"/><path d="M8.5 18.5 Q16 26.5 23.5 18.5" stroke="#E86A4A" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="8.5" r="2.2" fill="#E86A4A"/></svg>
-                    </span>
-                    <span class="brand-text">
-                        <span class="brand-name">Pélvico<em>+</em></span>
-                        <span class="brand-sub">Saúde pélvica</span>
-                    </span>
-                </div>
-                <span class="today-pill" id="todayLabel">Hoje</span>
+    <div class="container">
+        <header class="topbar">
+            <h1 class="app-title">Exercícios</h1>
+            <span class="date-label" id="dateLabel">Hoje</span>
+        </header>
+
+        <nav class="tabs" aria-label="Programas e progresso">
+            <button class="tab" id="tabPelvic" type="button" aria-pressed="true">Pélvicos</button>
+            <button class="tab" id="tabDaily" type="button" aria-pressed="false">Dia-a-dia</button>
+            <button class="tab" id="tabProgress" type="button" aria-pressed="false">Progresso</button>
+        </nav>
+
+        <main id="treinoView">
+            <div class="counter-row">
+                <span>Exercício <strong id="currentNum">01</strong> de <span id="totalExercises">08</span></span>
+                <span id="progressPct">13%</span>
             </div>
-            <p class="hero-eyebrow">Programa guiado</p>
-            <h1>Exercícios <em>pélvicos</em></h1>
-            <p class="hero-sub">Sessões curtas com animação, temporizador e guia de fase — sem pressa, ao seu ritmo.</p>
-        </div>
-    </header>
+            <div class="progress-segments" id="progressSegments" aria-hidden="true"></div>
 
-    <main class="container">
-        <section class="stats" aria-label="O seu progresso">
-            <div class="stat-card"><div class="stat-value" id="totalSessions">0</div><div class="stat-label">Sessões</div></div>
-            <div class="stat-card"><div class="stat-value" id="streak">0</div><div class="stat-label">Dias seguidos</div></div>
-            <div class="stat-card"><div class="stat-value" id="totalMinutes">0</div><div class="stat-label">Minutos</div></div>
-        </section>
-
-        <div class="program-tabs" role="group" aria-label="Escolher programa">
-            <button class="program-tab" id="tabPelvic" type="button" aria-pressed="true">Pélvico</button>
-            <button class="program-tab" id="tabDaily" type="button" aria-pressed="false">Dia-a-dia</button>
-        </div>
-
-        <div class="counter-row">
-            <span class="counter-label">Exercício <strong id="currentNum">01</strong> <span class="counter-muted">de <span id="totalExercises">08</span></span></span>
-            <span class="progress-pct" id="progressPct">13%</span>
-        </div>
-        <div class="progress-segments" id="progressSegments" aria-hidden="true"></div>
-
-        <section class="exercise-card" aria-label="Exercício atual">
-            <span class="exercise-index" id="exerciseIndex" aria-hidden="true">01</span>
-            <div class="exercise-head">
-                <span class="exercise-category" id="exerciseCategory">Mobilidade</span>
+            <section aria-label="Exercício atual">
+                <p class="exercise-category" id="exerciseCategory">Mobilidade</p>
                 <h2 class="exercise-name" id="exerciseName">Mobilidade Pélvica</h2>
-            </div>
 
-            <div class="animation-container" id="animationContainer"></div>
+                <div class="animation-stage" id="animationContainer"></div>
 
-            <div class="session-strip">
-                <div class="time-block">
-                    <span class="micro-label">Tempo restante</span>
-                    <div class="timer-display" id="timerDisplay">01:20</div>
+                <div class="timer-row">
+                    <div>
+                        <span class="timer-label">Tempo restante</span>
+                        <div class="timer-display" id="timerDisplay">01:20</div>
+                    </div>
+                    <div class="phase-block" role="status" aria-live="polite">
+                        <div id="guidePhase" class="guide-phase is-idle">Pronto para iniciar</div>
+                        <div id="guideRep" class="guide-rep"></div>
+                    </div>
                 </div>
-                <div class="strip-divider" aria-hidden="true"></div>
-                <div class="phase-block" role="status" aria-live="polite">
-                    <div class="session-guide"><span class="guide-phase idle" id="guidePhase">Pronto para iniciar</span></div>
-                    <div class="guide-rep" id="guideRep"></div>
-                </div>
-            </div>
-            <div class="time-progress" aria-hidden="true"><div class="time-progress-fill" id="timerProgressFill"></div></div>
-            <p class="anim-credits" id="animCredits">Animações: LottieFiles (Lottie Simple License) — 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan · Flatreps (CC BY 4.0).</p>
+                <div class="time-progress" aria-hidden="true"><div class="time-progress-fill" id="timerProgressFill"></div></div>
 
-            <div class="exercise-info">
-                <div class="info-item">
-                    <span class="info-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-                    </span>
-                    <div><div class="info-value" id="repsValue">10</div><div class="info-label">Repetições</div></div>
-                </div>
-                <div class="info-item">
-                    <span class="info-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-                    </span>
-                    <div><div class="info-value" id="durationValue">80s</div><div class="info-label">Duração</div></div>
-                </div>
-            </div>
+                <p class="dose" id="doseText">10 repetições · 80 segundos</p>
+                <p class="anim-credits" id="animCredits">Animações: LottieFiles (Lottie Simple License) · Flatreps (CC BY 4.0).</p>
 
-            <div class="instructions">
-                <span class="instructions-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2"/><path d="M4 11l1 1 2-2"/><path d="M4 17l1 1 2-2"/></svg>
-                </span>
-                <div>
-                    <div class="instructions-title">Como fazer</div>
-                    <div class="instructions-text" id="instructionsText">Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.</div>
+                <div class="controls">
+                    <button class="btn" id="btnPrevious" type="button" aria-label="Exercício anterior">Anterior</button>
+                    <button class="btn btn-primary" id="btnStart" type="button">Iniciar</button>
+                    <button class="btn" id="btnNext" type="button" aria-label="Próximo exercício">Próximo</button>
                 </div>
-            </div>
 
-            <div class="exercise-tips">
-                <div class="tip-item">
-                    <span class="tip-label">Erro comum</span>
-                    <span id="commonErrorText"></span>
+                <div class="detail">
+                    <h3>Como fazer</h3>
+                    <p id="instructionsText">Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.</p>
                 </div>
-                <div class="tip-item tip-stop">
-                    <span class="tip-label">Quando parar</span>
-                    <span id="stopText"></span>
-                    <span class="tip-safety">Respire normalmente, sem prender o ar. Pare de imediato se sentir dor no peito, tonturas ou falta de ar.</span>
+
+                <div class="detail">
+                    <h3>Erro comum</h3>
+                    <p id="commonErrorText"></p>
                 </div>
-            </div>
 
-                    </section>
+                <div class="detail">
+                    <h3>Quando parar</h3>
+                    <p id="stopText"></p>
+                    <p><strong>Respire normalmente, sem prender o ar.</strong> Pare de imediato se sentir dor no peito, tonturas ou falta de ar.</p>
+                </div>
+            </section>
 
-        <section class="reminder" id="breakReminder" aria-label="Lembrete de pausa" hidden>
-            <div class="reminder-head">
+            <section class="reminder" id="breakReminder" aria-label="Lembrete de pausa" hidden>
                 <h3>Pausa para quem está sentado</h3>
                 <label class="reminder-toggle"><input type="checkbox" id="reminderEnabled"> Ativar lembrete</label>
-            </div>
-            <p>Se trabalha muito tempo sentado, ative um lembrete a cada
-                <select id="reminderMinutes" aria-label="Intervalo do lembrete em minutos">
-                    <option value="30">30 minutos</option>
-                    <option value="45" selected>45 minutos</option>
-                    <option value="60">60 minutos</option>
-                </select>
-                para se levantar, caminhar um pouco e fazer alguns movimentos do Dia-a-dia.</p>
-            <p class="reminder-note" id="reminderStatus">Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso — para isso seria necessária uma app instalada ou um serviço de notificações.</p>
-        </section>
+                <p>Se trabalha muito tempo sentado, ative um lembrete a cada
+                    <select id="reminderMinutes" aria-label="Intervalo do lembrete em minutos">
+                        <option value="30">30 minutos</option>
+                        <option value="45" selected>45 minutos</option>
+                        <option value="60">60 minutos</option>
+                    </select>
+                    para se levantar, caminhar um pouco e fazer alguns movimentos do Dia-a-dia.</p>
+                <p class="reminder-note" id="reminderStatus">Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso — para isso seria necessária uma app instalada ou um serviço de notificações.</p>
+            </section>
 
-        <section class="benefits" aria-label="A ter em conta">
-            <h3>A ter em conta</h3>
-            <ul>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Sessões curtas e guiadas, com fases e temporizador</li>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Dia-a-dia sem aparelhos de ginásio — só cadeira ou parede quando indicado</li>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Respire sem prender o ar e pare se sentir dor no peito, tonturas ou falta de ar</li>
-                <li><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>Esta app não trata hipertensão nem substitui a orientação de um profissional de saúde</li>
-            </ul>
-        </section>
+            <section class="notes" aria-label="A ter em conta">
+                <h3>A ter em conta</h3>
+                <ul>
+                    <li>Sessões curtas e guiadas, com fases e temporizador.</li>
+                    <li>Dia-a-dia sem aparelhos de ginásio — só cadeira ou parede quando indicado.</li>
+                    <li>Respire sem prender o ar e pare se sentir dor no peito, tonturas ou falta de ar.</li>
+                    <li>Esta app não trata hipertensão nem substitui a orientação de um profissional de saúde.</li>
+                </ul>
+            </section>
 
-        <div class="warning">
-            <span class="warning-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13.5"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
-            </span>
-            <div>
-                <div class="warning-title">Antes de começar</div>
-                <div class="warning-text">Esta app é apenas informativa e não é um tratamento — incluindo para a hipertensão. Consulte um profissional de saúde antes de iniciar, especialmente se tiver pressão arterial elevada ou outra condição de saúde. Comece devagar e aumente gradualmente.</div>
-            </div>
-        </div>
+            <section class="notes" aria-label="Antes de começar">
+                <h3>Antes de começar</h3>
+                <p>Esta app é apenas informativa e não é um tratamento — incluindo para a hipertensão. Consulte um profissional de saúde antes de iniciar, especialmente se tiver pressão arterial elevada ou outra condição de saúde. Comece devagar e aumente gradualmente.</p>
+                <p class="saved-note">O progresso fica guardado neste dispositivo.</p>
+            </section>
+        </main>
 
-        <p class="footer-note">Alguns minutos por dia, todos os dias.<br>A consistência conta mais que a intensidade.</p>
-
-        <div class="controls">
-                <button class="btn btn-ghost" id="btnPrevious" type="button" aria-label="Exercício anterior">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 5 8 12 14.5 19"/></svg>
-                    <span>Anterior</span>
-                </button>
-                <button class="btn btn-primary" id="btnStart" type="button">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Iniciar</span>
-                </button>
-                <button class="btn btn-ghost" id="btnNext" type="button" aria-label="Próximo exercício">
-                    <span>Próximo</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9.5 5 16 12 9.5 19"/></svg>
-                </button>
-            </div>
-
-        <div class="overlay" id="doneOverlay" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
-            <div class="done-card">
-                <div class="done-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>
+        <main id="progressView" hidden aria-label="Progresso">
+            <h2 class="view-title">Progresso</h2>
+            <div class="progress-stats">
+                <div class="progress-stat">
+                    <div class="progress-value" id="totalSessions">0</div>
+                    <div class="progress-label">Treinos concluídos</div>
                 </div>
-                <h2 id="doneTitle">Série completa</h2>
-                <p id="doneText">Terminados todos os exercícios de hoje.</p>
-                <button class="btn btn-primary" id="doneClose" type="button"><span>Fechar</span></button>
+                <div class="progress-stat">
+                    <div class="progress-value" id="streak">0</div>
+                    <div class="progress-label">Dias seguidos</div>
+                </div>
+                <div class="progress-stat">
+                    <div class="progress-value" id="totalMinutes">0</div>
+                    <div class="progress-label">Minutos</div>
+                </div>
             </div>
+            <div class="detail">
+                <p>Último treino concluído: <span id="lastWorkout">—</span></p>
+                <h3>Como conta</h3>
+                <p>Uma sessão é um treino completo: conta quando termina todos os exercícios de um programa. Os minutos somam os exercícios concluídos. Os dias seguidos voltam a zero depois de um dia completo sem treino.</p>
+            </div>
+        </main>
+    </div>
+
+    <div class="overlay" id="doneOverlay" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
+        <div class="done-card">
+            <h2 id="doneTitle">Treino concluído</h2>
+            <p id="doneText"></p>
+            <button class="btn btn-primary" id="doneClose" type="button">Fechar</button>
         </div>
-    </main>
+    </div>
 
     <script src="animations/lottie.min.js"></script>
     <script src="animations/lottie-data.js"></script>
     <script src="animations/lottie-player.js"></script>
-    <script>
-        const PROGRAMS = {
-            pelvico: [
-            { name: "Mobilidade Pélvica", duration: 80, reps: 10, instructions: "Em quatro apoios (mãos e joelhos no chão), alterne devagar: arqueie as costas para cima ao expirar e afunde a barriga ao inspirar, acompanhando o movimento com a pélvis.", category: "Mobilidade", anim: "catcow", commonError: "Mexer só a cabeça e os ombros, sem acompanhar o movimento com a pélvis.", stop: "Pare se sentir dor nos pulsos, joelhos ou ombros." },
-            { name: "Prancha", duration: 30, reps: 3, instructions: "Apoie os antebraços e as pontas dos pés, mantendo o corpo em linha reta da cabeça aos calcanhares. Contraia abdómen, glúteos e pélvis e mantenha, respirando calmamente.", category: "Core", anim: "plank", commonError: "Deixar o quadril cair ou prender o ar durante a manutenção.", stop: "Pare se sentir dor nas costas, ombros ou pulsos." },
-            { name: "Ponte Pélvica", duration: 45, reps: 12, instructions: "Deite de costas, joelhos dobrados. Levante o quadril contraindo glúteos e pélvis. Segure um instante no topo. Desça devagar.", category: "Pélvica", anim: "ponte", commonError: "Hiperestender as costas no topo em vez de contrair glúteos e pélvis.", stop: "Pare se sentir dor na lombar ou nos joelhos." },
-            { name: "Agachamento na Parede", duration: 40, reps: 8, instructions: "Apoie as costas na parede, desça como se sentasse em cadeira invisível. Mantenha alguns segundos e suba ligeiramente antes de repetir.", category: "Circulação", anim: "parede", commonError: "Deixar os joelhos passarem muito à frente dos pés.", stop: "Pare se sentir dor nos joelhos ou tonturas ao subir." },
-            { name: "Caminhada no Lugar", duration: 60, reps: 1, instructions: "Marche no lugar elevando os joelhos. Mantenha ritmo constante e respirando normalmente.", category: "Cardio", anim: "marcha", commonError: "Marchar de forma brusca ou prender o ar para manter o ritmo.", stop: "Pare se sentir dor nas ancas, joelhos ou tornozelos." },
-            { name: "Respiração Diafragmática", duration: 50, reps: 5, instructions: "Inspire pelo nariz contando até 4 e expire devagar pela boca contando até 6, sem prender o ar. Repita 5 ciclos.", category: "Relaxamento", anim: "respiracao", commonError: "Prender o ar no fim da inspiração ou respirar depressa demais.", stop: "Pare se sentir tonturas ou sensação de desmaio." },
-            { name: "Kegel com Ponte", duration: 50, reps: 10, instructions: "Faça ponte pélvica e contraia os músculos pélvicos no topo. Segure brevemente, sem prender o ar, e desça devagar.", category: "Pélvica", anim: "ponteKegel", commonError: "Prender o ar e fazer força com o abdómen em vez de contrair a pélvis.", stop: "Pare se sentir dor pélvica ou lombar." },
-            { name: "Alongamento Pélvico", duration: 40, reps: 5, instructions: "De joelhos, sente-se sobre os calcanhares e incline o tronco para a frente, estendendo os braços. Segure alguns segundos e volte devagar.", category: "Flexibilidade", anim: "alongamento", commonError: "Forçar a amplitude até ao limite em vez de alongar gradualmente.", stop: "Pare se sentir dor nos joelhos, ancas ou ombros." }
-            ],
-            diaadia: [
-            { name: "Levantar e Sentar da Cadeira", duration: 60, reps: 10, instructions: "Numa cadeira firme e estável, sente-se com os pés bem apoiados. Levante-se até ficar de pé e volte a sentar-se devagar, sem usar as mãos se for seguro.", category: "Dia-a-dia", anim: "diaChair", commonError: "Usar as mãos para se impulsionar ou deixar os joelhos virarem para dentro.", stop: "Pare se sentir dor nos joelhos ou nas costas, ou tonturas ao levantar-se." },
-            { name: "Flexões na Parede", duration: 40, reps: 10, instructions: "De frente para uma parede, coloque as mãos à altura dos ombros e afaste os pés. Dobre os cotovelos para aproximar o peito da parede e afaste devagar.", category: "Dia-a-dia", anim: "diaWall", commonError: "Encolher os ombros ou dobrar apenas a cabeça em direção à parede.", stop: "Pare se sentir dor nos ombros ou nos pulsos." },
-            { name: "Elevação dos Calcanhares", duration: 36, reps: 12, instructions: "De pé, segurando um apoio se precisar, suba sobre as pontas dos pés e desça devagar até aos apoios completos.", category: "Dia-a-dia", anim: "diaCalf", commonError: "Rolar os pés para fora ou balançar o corpo para conseguir subir.", stop: "Pare se sentir dor nos tornozelos ou joelhos, ou perda de equilíbrio." },
-            { name: "Juntar as Omoplatas", duration: 32, reps: 8, instructions: "Puxe os ombros para trás e para baixo, juntando as escápulas. Segure 2 a 3 segundos e relaxe, respirando normalmente.", category: "Dia-a-dia", anim: "diaScap", commonError: "Levantar os ombros até às orelhas.", stop: "Pare se sentir dor no pescoço ou nos ombros." },
-            { name: "Recuar o Queixo", duration: 40, reps: 8, instructions: "Sentado com as costas apoiadas, deslize o queixo para trás, como se fizesse uma papada. Segure 2 segundos e volte.", category: "Dia-a-dia", anim: "diaChin", commonError: "Inclinar a cabeça para cima ou para baixo em vez de deslizar para trás.", stop: "Pare se sentir dor no pescoço, tonturas ou dor de cabeça." },
-            { name: "Extensão das Costas em Pé", duration: 30, reps: 6, instructions: "De pé, com as mãos na região lombar, incline-se ligeiramente para trás a partir das ancas. Volte devagar à posição inicial.", category: "Dia-a-dia", anim: "diaBack", commonError: "Inclinar-se demasiado ou prender o ar no esforço.", stop: "Pare se sentir dor na lombar ou nas ancas." },
-            { name: "Alongamento da Anca", duration: 36, reps: 6, instructions: "Faça um passo para trás, com o joelho da frente dobrado e a perna de trás estendida. Sinta alongar a frente da anca e troque de lado a cada repetição.", category: "Dia-a-dia", anim: "diaHip", commonError: "Arquear muito as costas ou deixar o joelho da frente virar para dentro.", stop: "Pare se sentir dor na anca, na coxa ou no joelho." },
-            { name: "Caminhada", duration: 120, reps: 1, instructions: "Caminhe num ritmo em que consiga falar frases curtas, sem prender o ar. Pode caminhar no lugar ou em redor do espaço disponível.", category: "Dia-a-dia", anim: "diaWalk", commonError: "Caminhar depressa demais e perder o controlo da postura.", stop: "Pare se sentir dor nas ancas, joelhos ou tornozelos." }
-            ]
-        };
-
-        let currentProgram = 'pelvico';
-        let exercises = PROGRAMS.pelvico;
-
-        let currentExercise = 0, timer = null, timeLeft = 0, isRunning = false;
-        const animHost = document.getElementById('animationContainer');
-
-        /* Ícones SVG do botão principal (substituem os glifos de texto) */
-        const BTN_ICONS = {
-            play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
-            pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>',
-            check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>'
-        };
-        function setStartBtn(icon, label) {
-            document.getElementById('btnStart').innerHTML = BTN_ICONS[icon] + '<span>' + label + '</span>';
-        }
-
-        /* Segmentos de progresso da série (reconstruídos ao trocar de programa) */
-        const segHost = document.getElementById('progressSegments');
-        function buildProgress() {
-            segHost.innerHTML = '';
-            exercises.forEach(() => {
-                const seg = document.createElement('span');
-                seg.className = 'segment';
-                segHost.appendChild(seg);
-            });
-            updateProgress();
-        }
-        function updateProgress() {
-            for (let i = 0; i < segHost.children.length; i++) {
-                segHost.children[i].classList.toggle('done', i < currentExercise);
-                segHost.children[i].classList.toggle('current', i === currentExercise);
-            }
-            document.getElementById('progressPct').textContent = Math.round((currentExercise + 1) / exercises.length * 100) + '%';
-        }
-
-        /* O total é guardado em segundos. Acumular frações de minuto e arredondar a
-           cada gravação perdia tempo: uma série de 45s era registrada como 1 minuto. */
-        function readStats() {
-            const stats = JSON.parse(localStorage.getItem('exerciseStats') || '{}');
-            if (stats.seconds === undefined) stats.seconds = (stats.minutes || 0) * 60;
-            return stats;
-        }
-
-        function loadStats() {
-            const stats = readStats();
-            document.getElementById('totalSessions').textContent = stats.sessions || 0;
-            document.getElementById('streak').textContent = stats.streak || 0;
-            document.getElementById('totalMinutes').textContent = Math.round((stats.seconds || 0) / 60);
-        }
-
-        function saveStats(stats) {
-            localStorage.setItem('exerciseStats', JSON.stringify({ sessions: stats.sessions, streak: stats.streak, seconds: stats.seconds }));
-        }
-
-        function displayExercise() {
-            const ex = exercises[currentExercise];
-            document.getElementById('exerciseName').textContent = ex.name;
-            document.getElementById('exerciseCategory').textContent = ex.category;
-            document.getElementById('repsValue').textContent = ex.reps;
-            document.getElementById('durationValue').textContent = ex.duration + 's';
-            document.getElementById('instructionsText').textContent = ex.instructions;
-            document.getElementById('commonErrorText').textContent = ex.commonError || 'Faça o movimento devagar e sem prender o ar.';
-            document.getElementById('stopText').textContent = ex.stop || 'Pare se sentir dor.';
-            document.getElementById('animCredits').textContent = currentProgram === 'diaadia'
-                ? 'Animações: Flatreps (CC BY 4.0) · LottieFiles (Lottie Simple License) — Muammar Faiq · pictogramas originais deste projeto.'
-                : 'Animações: LottieFiles (Lottie Simple License) — 1147, saagar shrestha, Bashir Ahmad, Musa Ibne sultan · Flatreps (CC BY 4.0).';
-            const num = String(currentExercise + 1).padStart(2, '0');
-            document.getElementById('currentNum').textContent = num;
-            document.getElementById('totalExercises').textContent = String(exercises.length).padStart(2, '0');
-            document.getElementById('exerciseIndex').textContent = num;
-            updateProgress();
-            PelvicPlayer.mount(animHost, ex);
-            timeLeft = ex.duration;
-            updateTimerDisplay();
-            updateGuide();
-        }
-
-        function updateGuide() {
-            const ex = exercises[currentExercise];
-            const cycle = PelvicPlayer.cycleSeconds(ex);
-            const elapsed = ex.duration - timeLeft;
-            const phaseEl = document.getElementById('guidePhase');
-            const repEl = document.getElementById('guideRep');
-            if (!isRunning) {
-                phaseEl.textContent = elapsed > 0 ? 'Pausado' : 'Pronto para iniciar';
-                phaseEl.className = 'guide-phase idle';
-                repEl.textContent = '';
-                PelvicPlayer.setPhase(null);
-                return;
-            }
-            const phase = PelvicPlayer.phaseAt(ex, elapsed);
-            phaseEl.textContent = phase ? phase.label : 'MANTENHA';
-            phaseEl.className = 'guide-phase' + (phase && phase.hot ? ' hot' : '');
-            repEl.textContent = ex.reps > 1
-                ? 'Repetição ' + Math.min(ex.reps, Math.floor(elapsed / cycle) + 1) + ' de ' + ex.reps
-                : 'Mantendo ' + elapsed + 's';
-            PelvicPlayer.setPhase(phase);
-        }
-
-        function updateTimerDisplay() {
-            const mins = Math.floor(timeLeft / 60), secs = timeLeft % 60;
-            document.getElementById('timerDisplay').textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
-            const ex = exercises[currentExercise];
-            const pct = ex && ex.duration ? Math.max(0, Math.min(100, (1 - timeLeft / ex.duration) * 100)) : 0;
-            document.getElementById('timerProgressFill').style.width = pct + '%';
-        }
-
-        function startExercise() {
-            if (isRunning) {
-                isRunning = false; clearInterval(timer);
-                PelvicPlayer.pause(animHost);
-                updateGuide();
-                setStartBtn('play', 'Continuar');
-                document.getElementById('timerDisplay').classList.remove('timer-active');
-                return;
-            }
-            isRunning = true;
-            PelvicPlayer.play(animHost);
-            setStartBtn('pause', 'Pausar');
-            document.getElementById('timerDisplay').classList.add('timer-active');
-            timer = setInterval(() => {
-                timeLeft--; updateTimerDisplay(); updateGuide();
-                if (timeLeft <= 0) completeExercise();
-            }, 1000);
-        }
-
-        function completeExercise() {
-            clearInterval(timer); isRunning = false;
-            PelvicPlayer.pause(animHost);
-            PelvicPlayer.setPhase(null);
-            setStartBtn('check', 'Concluído');
-            document.getElementById('timerDisplay').classList.remove('timer-active');
-            const ex = exercises[currentExercise];
-            const stats = readStats();
-            stats.sessions = (stats.sessions || 0) + 1;
-            stats.seconds = (stats.seconds || 0) + ex.duration;
-            const today = new Date().toDateString();
-            const lastDate = localStorage.getItem('lastExerciseDate');
-            if (lastDate !== today) {
-                const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-                stats.streak = (lastDate === yesterday.toDateString()) ? (stats.streak || 0) + 1 : 1;
-                localStorage.setItem('lastExerciseDate', today);
-            }
-            saveStats(stats);
-            loadStats();
-            document.getElementById('guidePhase').textContent = 'Concluído';
-            document.getElementById('guidePhase').className = 'guide-phase';
-            document.getElementById('guideRep').textContent = ex.reps > 1 ? ex.reps + ' repetições' : ex.duration + 's';
-            setTimeout(() => {
-                if (currentExercise < exercises.length - 1) nextExercise();
-                else showDone();
-            }, 1000);
-        }
-
-        /* O overlay em DOM substitui o alert(), bloqueado no iOS standalone */
-        function showDone() {
-            const stats = readStats();
-            const sessions = stats.sessions || 0;
-            const minutes = Math.round((stats.seconds || 0) / 60);
-            document.getElementById('doneText').textContent =
-                'Completou todos os exercícios deste programa — ' + sessions +
-                (sessions === 1 ? ' sessão' : ' sessões') + ' e ' + minutes +
-                (minutes === 1 ? ' minuto' : ' minutos') + ' no total.';
-            document.getElementById('doneOverlay').hidden = false;
-            document.getElementById('doneClose').focus();
-        }
-
-        function closeDone() {
-            document.getElementById('doneOverlay').hidden = true;
-            currentExercise = 0;
-            setStartBtn('play', 'Iniciar');
-            displayExercise();
-        }
-
-        function nextExercise() {
-            clearInterval(timer); isRunning = false;
-            setStartBtn('play', 'Iniciar');
-            document.getElementById('timerDisplay').classList.remove('timer-active');
-            currentExercise = (currentExercise + 1) % exercises.length;
-            displayExercise();
-        }
-
-        function previousExercise() {
-            clearInterval(timer); isRunning = false;
-            setStartBtn('play', 'Iniciar');
-            document.getElementById('timerDisplay').classList.remove('timer-active');
-            currentExercise = currentExercise === 0 ? exercises.length - 1 : currentExercise - 1;
-            displayExercise();
-        }
-
-        /* Troca entre os programas Pélvico e Dia-a-dia (secções separadas) */
-        function setProgram(name) {
-            if (name === currentProgram || !PROGRAMS[name]) return;
-            clearInterval(timer); isRunning = false;
-            PelvicPlayer.pause(animHost);
-            setStartBtn('play', 'Iniciar');
-            document.getElementById('timerDisplay').classList.remove('timer-active');
-            currentProgram = name;
-            exercises = PROGRAMS[name];
-            currentExercise = 0;
-            document.getElementById('tabPelvic').setAttribute('aria-pressed', String(name === 'pelvico'));
-            document.getElementById('tabDaily').setAttribute('aria-pressed', String(name === 'diaadia'));
-            document.getElementById('breakReminder').hidden = name !== 'diaadia';
-            buildProgress();
-            displayExercise();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-        document.getElementById('tabPelvic').addEventListener('click', () => setProgram('pelvico'));
-        document.getElementById('tabDaily').addEventListener('click', () => setProgram('diaadia'));
-
-        document.getElementById('btnStart').addEventListener('click', startExercise);
-        document.getElementById('btnNext').addEventListener('click', nextExercise);
-        document.getElementById('btnPrevious').addEventListener('click', previousExercise);
-        document.getElementById('doneClose').addEventListener('click', closeDone);
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('doneOverlay').hidden) closeDone(); });
-
-        /* Etiqueta de data no cabeçalho */
-        (function setTodayLabel() {
-            const el = document.getElementById('todayLabel');
-            if (!el) return;
-            const label = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
-            el.textContent = label.charAt(0).toUpperCase() + label.slice(1);
-        })();
-
-        /* Lembrete de pausa opcional.
-           Num site estático não há execução fiável em segundo plano: o temporizador
-           vive nesta página e só avisa enquanto ela estiver aberta. As notificações
-           do navegador são opcionais e só com permissão do utilizador. */
-        const REMINDER_LIMITS = 'Limites deste site: o lembrete só funciona enquanto esta página estiver aberta neste dispositivo. Com a página fechada ou o navegador encerrado, não há aviso — para isso seria necessária uma app instalada ou um serviço de notificações.';
-        let reminderTimer = null;
-        function reminderMinutes() {
-            const v = parseInt(document.getElementById('reminderMinutes').value, 10);
-            return [30, 45, 60].includes(v) ? v : 45;
-        }
-        function saveReminderPrefs() {
-            try {
-                localStorage.setItem('breakReminder', JSON.stringify({
-                    enabled: document.getElementById('reminderEnabled').checked,
-                    minutes: reminderMinutes()
-                }));
-            } catch (e) { /* armazenamento indisponível: o lembrete continua nesta sessão */ }
-        }
-        function setReminderStatus(extra, active) {
-            const el = document.getElementById('reminderStatus');
-            el.textContent = (extra ? extra + ' ' : '') + REMINDER_LIMITS;
-            el.classList.toggle('reminder-status', !!active);
-        }
-        function triggerBreakReminder() {
-            const mins = reminderMinutes();
-            setReminderStatus('Hora de fazer uma pausa: levante-se, caminhe um pouco e faça alguns movimentos do Dia-a-dia.', true);
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try { new Notification('Hora de fazer uma pausa', { body: 'Levante-se e movimente-se por alguns minutos (lembrete a cada ' + mins + ' minutos).' }); } catch (e) { /* sem notificações: fica o aviso na página */ }
-            }
-        }
-        function restartBreakReminder() {
-            if (reminderTimer) { clearInterval(reminderTimer); reminderTimer = null; }
-            saveReminderPrefs();
-            if (!document.getElementById('reminderEnabled').checked) {
-                setReminderStatus('', false);
-                return;
-            }
-            const mins = reminderMinutes();
-            reminderTimer = setInterval(triggerBreakReminder, mins * 60 * 1000);
-            setReminderStatus('Lembrete ativo: a cada ' + mins + ' minutos, enquanto esta página estiver aberta.', true);
-        }
-        function initBreakReminder() {
-            let prefs = null;
-            try { prefs = JSON.parse(localStorage.getItem('breakReminder') || 'null'); } catch (e) { prefs = null; }
-            if (prefs) {
-                document.getElementById('reminderEnabled').checked = !!prefs.enabled;
-                if ([30, 45, 60].includes(prefs.minutes)) document.getElementById('reminderMinutes').value = String(prefs.minutes);
-            }
-            document.getElementById('reminderEnabled').addEventListener('change', (e) => {
-                if (e.target.checked && 'Notification' in window && Notification.permission === 'default') {
-                    Notification.requestPermission().catch(() => { /* permissão recusada: aviso só na página */ });
-                }
-                restartBreakReminder();
-            });
-            document.getElementById('reminderMinutes').addEventListener('change', restartBreakReminder);
-            if (document.getElementById('reminderEnabled').checked) restartBreakReminder();
-            else setReminderStatus('', false);
-        }
-        initBreakReminder();
-
-        loadStats(); buildProgress(); displayExercise();
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>

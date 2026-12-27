@@ -98,6 +98,7 @@
       anim = null;
     }
     mode = 'none';
+    playing = false;
   }
 
   function showUnavailable(host, ex) {
@@ -136,6 +137,7 @@
       });
       anim.setSpeed(cfg.speed);
       mode = 'lottie';
+      playing = !reduced;
       if (reduced) {
         anim.addEventListener('DOMLoaded', function () {
           anim.goToAndStop(Math.floor((anim.totalFrames || 1) * 0.35), true);
@@ -155,12 +157,28 @@
     }
   }
 
+  var playing = false;
+
   function play() {
-    if (anim && !reduced) anim.play();
+    if (anim && !reduced) { anim.play(); playing = true; }
   }
 
   function pause() {
     if (anim) anim.pause();
+    playing = false;
+  }
+
+  /* Reposiciona a figura no ponto do ciclo correspondente ao tempo decorrido.
+     Usado quando o ecrã esteve bloqueado (a animação por requestAnimationFrame
+     fica congelada, mas o relógio do exercício continua). */
+  function syncToElapsed(ex, elapsed) {
+    if (!anim || reduced || !ex) return;
+    var cycle = cycleSeconds(ex);
+    var total = anim.totalFrames || 0;
+    if (!cycle || !total) return;
+    var frac = (((elapsed % cycle) + cycle) % cycle) / cycle;
+    anim.goToAndStop(Math.floor(frac * total), true);
+    if (playing) anim.play();
   }
 
   /* Sincroniza a lente com a fase atual (esforço = plano levantado). */
@@ -174,6 +192,7 @@
     play: play,
     pause: pause,
     setPhase: setPhase,
+    syncToElapsed: syncToElapsed,
     cycleSeconds: cycleSeconds,
     phaseAt: phaseAt
   };
